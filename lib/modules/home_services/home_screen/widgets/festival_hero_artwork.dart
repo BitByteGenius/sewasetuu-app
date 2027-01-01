@@ -2,17 +2,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../models/festival_theme_config.dart';
 
-/// Seamless cultural hero illustration placed on the right 45% of the dynamic
-/// festival hero backdrop.
+/// Large, seamlessly edge-blended cultural hero illustration with a soft
+/// radiant light aura behind it (zero circular sticker vignette look).
 ///
 /// Priority order:
 /// 1. Live remote `artworkUrl` via [CachedNetworkImage] (API / CDN override).
 /// 2. Bundled high-craft illustration asset (`heroArtworkAsset` in `assets/festivals/`).
-/// 3. Minimal, tasteful celebratory emblem fallback (never crude deity/human/flag
-///    drawings in code) used for `default` or any pending remote asset.
-///
-/// Applies a soft radial/edge [ShaderMask] fade so artwork dissolves smoothly
-/// into the hero gradient with zero hard rectangular box edges.
+/// 3. Minimal celebratory badge fallback for `Default` or pending CDN assets.
 class FestivalHeroArtwork extends StatelessWidget {
   final FestivalThemeConfig theme;
   final double size;
@@ -20,13 +16,12 @@ class FestivalHeroArtwork extends StatelessWidget {
   const FestivalHeroArtwork({
     super.key,
     required this.theme,
-    this.size = 128,
+    this.size = 142,
   });
 
   @override
   Widget build(BuildContext context) {
     final Widget artwork;
-
     if (theme.artworkUrl != null && theme.artworkUrl!.isNotEmpty) {
       artwork = CachedNetworkImage(
         imageUrl: theme.artworkUrl!,
@@ -45,7 +40,29 @@ class FestivalHeroArtwork extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: artwork,
+        child: Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            // Soft radiant light aura blending artwork into hero backdrop
+            Container(
+              width: size * 1.15,
+              height: size * 1.15,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    theme.glowColor.withValues(alpha: 0.28),
+                    theme.glowColor.withValues(alpha: 0.08),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.45, 1.0],
+                ),
+              ),
+            ),
+            artwork,
+          ],
+        ),
       ),
     );
   }
@@ -53,17 +70,18 @@ class FestivalHeroArtwork extends StatelessWidget {
   Widget _buildLocalOrFallback() {
     final assetPath = theme.heroArtworkAsset;
     if (assetPath != null && assetPath.isNotEmpty) {
+      // Wide feathered edge mask so edges dissolve completely into the hero gradient
       return ShaderMask(
         blendMode: BlendMode.dstIn,
         shaderCallback: (bounds) => const RadialGradient(
           center: Alignment.center,
-          radius: 0.52,
+          radius: 0.56,
           colors: [
             Colors.white,
             Colors.white,
             Colors.transparent,
           ],
-          stops: [0.0, 0.72, 1.0],
+          stops: [0.0, 0.58, 1.0],
         ).createShader(bounds),
         child: Image.asset(
           assetPath,
@@ -79,8 +97,6 @@ class FestivalHeroArtwork extends StatelessWidget {
     return _buildMinimalEmblem();
   }
 
-  /// Minimal, refined celebratory badge used ONLY when no bundled/CDN artwork
-  /// is loaded (e.g. `Default` theme or assets awaiting remote CDN/generation).
   Widget _buildMinimalEmblem() {
     final iconData = switch (theme.id) {
       FestivalThemeIds.newYear => Icons.celebration_rounded,
@@ -94,8 +110,8 @@ class FestivalHeroArtwork extends StatelessWidget {
 
     return Center(
       child: Container(
-        width: size * 0.68,
-        height: size * 0.68,
+        width: size * 0.58,
+        height: size * 0.58,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
@@ -114,12 +130,12 @@ class FestivalHeroArtwork extends StatelessWidget {
           children: [
             Icon(
               iconData,
-              size: size * 0.30,
+              size: size * 0.26,
               color: Colors.white.withValues(alpha: 0.94),
             ),
             if (theme.id == FestivalThemeIds.newYear)
               Positioned(
-                bottom: size * 0.11,
+                bottom: size * 0.09,
                 child: const Text(
                   '2027',
                   style: TextStyle(

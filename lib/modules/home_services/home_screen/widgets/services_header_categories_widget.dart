@@ -106,7 +106,7 @@ class ServicesHeaderCategoriesWidget extends StatelessWidget {
           actionLabel: onSeeAllTap != null ? 'See all' : null,
           onActionTap: onSeeAllTap,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: GridView.builder(
@@ -116,8 +116,8 @@ class ServicesHeaderCategoriesWidget extends StatelessWidget {
             itemCount: _tiles.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 4,
-              childAspectRatio: 0.80,
-              mainAxisSpacing: 12,
+              childAspectRatio: 0.84,
+              mainAxisSpacing: 10,
               crossAxisSpacing: 8,
             ),
             itemBuilder: (context, index) => _buildTile(_tiles[index], isDark),
@@ -138,19 +138,19 @@ class ServicesHeaderCategoriesWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(15),
             ),
             alignment: Alignment.center,
             child: ServiceIllustration(
               type: tile.illustration,
-              size: 40,
+              size: 36,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Expanded(
             child: Text(
               tile.label,

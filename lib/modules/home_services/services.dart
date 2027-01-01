@@ -21,6 +21,7 @@ export 'home_screen/widgets/instant_services_bottom_sheet.dart';
 export 'home_screen/widgets/festival_hero_animation_layer.dart';
 export 'home_screen/widgets/festival_hero_artwork.dart';
 export 'home_screen/widgets/festival_theme_switcher_card.dart';
+export 'home_screen/widgets/festive_special_offers_sheet.dart';
 export 'home_screen/widgets/services_bento_grid_widget.dart';
 export 'home_screen/widgets/services_hero_header_widget.dart';
 export 'home_screen/widgets/services_illustrations.dart';

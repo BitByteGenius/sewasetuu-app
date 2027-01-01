@@ -149,14 +149,18 @@ class _FestivalThemeSwitcherCardState extends State<FestivalThemeSwitcherCard> {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    'Active: ${active.chipLabel}',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? Color.lerp(active.accentColor, Colors.white, 0.35)
-                          : active.accentColor,
+                  Flexible(
+                    child: Text(
+                      'Active: ${active.chipLabel}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: isDark
+                            ? Color.lerp(active.accentColor, Colors.white, 0.35)
+                            : active.accentColor,
+                      ),
                     ),
                   ),
                 ],

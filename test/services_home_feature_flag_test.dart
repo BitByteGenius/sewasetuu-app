@@ -161,6 +161,30 @@ void main() {
       expect(find.byType(ServiceTab), findsNothing);
       expect(find.byType(HomeLocationHeaderWidget), findsNothing);
 
+      // Top scrollable Location row has notification bell, zero profile icon
+      final locationBarFinder = find.byType(ServicesHeroLocationBar);
+      expect(locationBarFinder, findsOneWidget);
+      expect(
+        find.descendant(
+          of: locationBarFinder,
+          matching: find.byIcon(Icons.person_outline_rounded),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: locationBarFinder,
+          matching: find.byIcon(Icons.notifications_none_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      // Pinned Search Bar (with Mic) + frosted Cart button in SliverPersistentHeader
+      final pinnedHeaderFinder = find.byType(SliverPersistentHeader);
+      expect(pinnedHeaderFinder, findsOneWidget);
+      expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.shopping_cart_outlined), findsOneWidget);
+
       // All 5 Bento cards sit completely INSIDE ServicesHeroHeaderWidget
       final heroFinder = find.byType(ServicesHeroHeaderWidget);
       final bentoFinder = find.byType(ServicesBentoGridWidget);
@@ -170,42 +194,23 @@ void main() {
       final bentoRect = tester.getRect(bentoFinder);
       expect(bentoRect.bottom <= heroRect.bottom, isTrue);
 
-      // Top header has notification bell + mic search bar, zero profile icon
       expect(
         find.descendant(
           of: heroFinder,
-          matching: find.byIcon(Icons.person_outline_rounded),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(
-          of: heroFinder,
-          matching: find.byIcon(Icons.notifications_none_rounded),
+          matching: find.byType(FestivalAmbientLayer),
         ),
         findsOneWidget,
       );
-      expect(
-        find.descendant(
-          of: heroFinder,
-          matching: find.byIcon(Icons.mic_rounded),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: heroFinder,
-          matching: find.byIcon(Icons.shopping_cart_outlined),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: heroFinder,
-          matching: find.byType(FestivalHeroAnimationLayer),
-        ),
-        findsOneWidget,
-      );
+
+      // Scroll down to verify pinned Search+Cart stays visible without jump/error
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -180));
+      await tester.pump();
+      expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.shopping_cart_outlined), findsOneWidget);
+
+      // Scroll back to top and confirm BOTH rows + ALL 8 Our Services labels sit above bottom nav
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 180));
+      await tester.pump();
 
       // Our Services 4x2 Grid visible above floating bottom nav bar
       final gridFinder = find.byType(ServicesHeaderCategoriesWidget);
@@ -234,14 +239,19 @@ void main() {
       expect(find.text('All (18)'), findsOneWidget);
 
       final themeCtrl = FestivalThemeController.instance;
-      themeCtrl.selectThemeById(FestivalThemeIds.ganeshChaturthi);
+      themeCtrl.selectThemeById(FestivalThemeIds.chhathPuja);
       await tester.pump();
-      expect(themeCtrl.activeTheme.value.id, FestivalThemeIds.ganeshChaturthi);
+      expect(themeCtrl.activeTheme.value.id, FestivalThemeIds.chhathPuja);
 
-      // Switch back to Home and confirm instant live update
+      // Verify bottom nav accent dynamically synced to Chhath Puja accent (#C2410C)
+      final navWidget = tester.widget<AppFloatingNavBar>(navFinder);
+      expect(navWidget.accentColor, const Color(0xFFC2410C));
+
+      // Switch back to Home and confirm dynamic Bento copy updated live
       navCtrl.toHome();
       await tester.pump();
-      expect(find.text('Ganesh Chaturthi'), findsOneWidget);
+      expect(find.text('Chhath Puja'), findsOneWidget);
+      expect(find.text('Chhath\nDeep Clean'), findsOneWidget);
 
       // Cycle EVERY SINGLE one of the 18 themes to verify zero exceptions/overflows
       for (final theme in SeasonalThemeProvider.parseThemes()) {

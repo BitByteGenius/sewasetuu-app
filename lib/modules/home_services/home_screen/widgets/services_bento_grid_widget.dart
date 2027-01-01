@@ -43,11 +43,19 @@ class ServiceBentoItem {
 class ServicesBentoGridWidget extends StatelessWidget {
   final ValueChanged<ServiceBentoItem> onItemTap;
   final List<ServiceBentoItem>? items;
+  final String? featuredCardTitle;
+  final String? featuredCardSubtitle;
+  final String? featuredBadge;
+  final Color? featuredAccentColor;
 
   const ServicesBentoGridWidget({
     super.key,
     required this.onItemTap,
     this.items,
+    this.featuredCardTitle,
+    this.featuredCardSubtitle,
+    this.featuredBadge,
+    this.featuredAccentColor,
   });
 
   static const List<ServiceBentoItem> defaultItems = [
@@ -97,9 +105,19 @@ class ServicesBentoGridWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final data = items != null && items!.length >= 5 ? items! : defaultItems;
-    const double gridHeight = 188;
-    const double gap = 10;
+    final baseData = items != null && items!.length >= 5 ? items! : defaultItems;
+    final heroOverride = ServiceBentoItem(
+      id: baseData[0].id,
+      title: featuredCardTitle ?? baseData[0].title,
+      subtitle: featuredCardSubtitle ?? baseData[0].subtitle,
+      badgeText: featuredBadge ?? baseData[0].badgeText,
+      illustration: baseData[0].illustration,
+      subtitleColor: featuredAccentColor ?? baseData[0].subtitleColor,
+      categoryKey: baseData[0].categoryKey,
+      deepLinkRoute: baseData[0].deepLinkRoute,
+    );
+    const double gridHeight = 172;
+    const double gap = 9;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -107,10 +125,10 @@ class ServicesBentoGridWidget extends StatelessWidget {
         height: gridHeight,
         child: Row(
           children: [
-            // ~38% Left Tall Card (spans 2 rows)
+            // ~38% Left Tall Card (spans 2 rows, dynamically synced per festival)
             Expanded(
               flex: 38,
-              child: _buildTallCard(data[0], isDark),
+              child: _buildTallCard(heroOverride, isDark),
             ),
             const SizedBox(width: gap),
 
@@ -122,9 +140,9 @@ class ServicesBentoGridWidget extends StatelessWidget {
                   Expanded(
                     child: Row(
                       children: [
-                        Expanded(child: _buildCompactCard(data[1], isDark)),
+                        Expanded(child: _buildCompactCard(baseData[1], isDark)),
                         const SizedBox(width: gap),
-                        Expanded(child: _buildCompactCard(data[2], isDark)),
+                        Expanded(child: _buildCompactCard(baseData[2], isDark)),
                       ],
                     ),
                   ),
@@ -132,9 +150,9 @@ class ServicesBentoGridWidget extends StatelessWidget {
                   Expanded(
                     child: Row(
                       children: [
-                        Expanded(child: _buildCompactCard(data[3], isDark)),
+                        Expanded(child: _buildCompactCard(baseData[3], isDark)),
                         const SizedBox(width: gap),
-                        Expanded(child: _buildCompactCard(data[4], isDark)),
+                        Expanded(child: _buildCompactCard(baseData[4], isDark)),
                       ],
                     ),
                   ),
