@@ -3,16 +3,19 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
 import 'package:sewasetu/shared/widgets/app_network_image.dart';
 import '../models/service_offer_item.dart';
+import 'services_section_header.dart';
 
 /// "Offers for you" promotional banner carousel with copyable coupon codes & indicators
 class ServicesOffersCarouselWidget extends StatefulWidget {
   final List<ServiceOfferItem> offers;
   final ValueChanged<String> onCopyCoupon;
+  final Color? accentColor;
 
   const ServicesOffersCarouselWidget({
     super.key,
     required this.offers,
     required this.onCopyCoupon,
+    this.accentColor,
   });
 
   @override
@@ -45,19 +48,12 @@ class _ServicesOffersCarouselWidgetState extends State<ServicesOffersCarouselWid
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Section Title
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Offers for you',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
-              color: isDark ? AppColors.textPrimaryDark : const Color(0xFF1E293B),
-            ),
-          ),
+        ServicesSectionHeader(
+          title: 'Offers for you',
+          subtitle: 'Exclusive deals on home bookings',
+          accentColor: widget.accentColor,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
 
         // Carousel Slider
         SizedBox(

@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:sewasetu/app/config/app_config.dart';
+import 'package:sewasetu/app/config/app_modules_config.dart';
+import 'package:sewasetu/app/config/environment.dart';
+import 'package:sewasetu/core/constants/api_constants.dart';
+import 'package:sewasetu/core/constants/app_constants.dart';
+import 'package:sewasetu/modules/home/bindings/home_binding.dart';
+import 'package:sewasetu/modules/home/controllers/home_controller.dart';
+import 'package:sewasetu/modules/home/screens/home_screen.dart';
+import 'package:sewasetu/modules/home/widgets/home_location_header_widget.dart';
+import 'package:sewasetu/modules/home/widgets/home_service_switcher_widget.dart';
+import 'package:sewasetu/modules/home/widgets/service_tab.dart';
+import 'package:sewasetu/modules/home_services/home_screen/controllers/festival_theme_controller.dart';
+import 'package:sewasetu/modules/home_services/home_screen/controllers/instant_services_navigation_controller.dart';
+import 'package:sewasetu/modules/home_services/home_screen/models/festival_theme_config.dart';
+import 'package:sewasetu/modules/home_services/home_screen/widgets/festival_theme_switcher_card.dart';
+import 'package:sewasetu/modules/home_services/home_screen/widgets/services_bento_grid_widget.dart';
+import 'package:sewasetu/modules/home_services/home_screen/widgets/services_header_categories_widget.dart';
+import 'package:sewasetu/modules/home_services/home_screen/widgets/services_hero_header_widget.dart';
+import 'package:sewasetu/shared/widgets/app_floating_nav_bar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() {
+    Get.reset();
+    SharedPreferences.setMockInitialValues({});
+    AppConfig.initialize(
+      appName: AppConstants.appName,
+      apiBaseUrl: ApiConstants.baseUrl,
+      environment: Environment.dev,
+      enableLogging: false,
+    );
+  });
+
+  tearDown(() {
+    Get.reset();
+  });
+
+  test('AppModulesConfig defaults to Services-only mode', () {
+    expect(AppModulesConfig.enableMultiCategoryTabs, isFalse);
+    expect(AppModulesConfig.enableServices, isTrue);
+    expect(AppModulesConfig.enableStays, isFalse);
+    expect(AppModulesConfig.enableShop, isFalse);
+    expect(AppModulesConfig.enableRental, isFalse);
+    expect(AppModulesConfig.enableTrips, isFalse);
+    expect(AppModulesConfig.shouldShowMultiCategoryTabs, isFalse);
+    expect(AppModulesConfig.isServicesOnlyMode, isTrue);
+    expect(HomeController.resolveDefaultService(), HomeService.instantServices);
+  });
+
+  test('SeasonalThemeProvider resolves all preset festival themes dynamically', () {
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 1, 1)).id,
+      FestivalThemeIds.newYear,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 1, 14)).id,
+      FestivalThemeIds.makarSankranti,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 3, 20)).id,
+      FestivalThemeIds.holi,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 10, 28)).id,
+      FestivalThemeIds.diwali,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 12, 24)).id,
+      FestivalThemeIds.christmas,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2028, 8, 15)).id,
+      FestivalThemeIds.defaultTheme,
+    );
+  });
+
+  testWidgets(
+    '360px small screen renders all 5 Bento cards inside hero, 4x2 Our Services above nav, and live Account theme switcher',
+    (tester) async {
+      tester.view.physicalSize = const Size(360 * 3, 800 * 3);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      HomeBinding().dependencies();
+
+      await tester.pumpWidget(
+        const GetMaterialApp(
+          home: HomeScreen(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // No multi-category tabs or old sticky location header
+      expect(find.byType(HomeServiceSwitcherWidget), findsNothing);
+      expect(find.byType(ServiceTab), findsNothing);
+      expect(find.byType(HomeLocationHeaderWidget), findsNothing);
+
+      // All 5 Bento cards sit completely INSIDE ServicesHeroHeaderWidget
+      final heroFinder = find.byType(ServicesHeroHeaderWidget);
+      final bentoFinder = find.byType(ServicesBentoGridWidget);
+      expect(heroFinder, findsOneWidget);
+      expect(bentoFinder, findsOneWidget);
+      final heroRect = tester.getRect(heroFinder);
+      final bentoRect = tester.getRect(bentoFinder);
+      expect(bentoRect.bottom <= heroRect.bottom, isTrue);
+
+      // Top header has notification bell + mic search bar, zero profile icon
+      expect(
+        find.descendant(
+          of: heroFinder,
+          matching: find.byIcon(Icons.person_outline_rounded),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: heroFinder,
+          matching: find.byIcon(Icons.notifications_none_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: heroFinder,
+          matching: find.byIcon(Icons.mic_rounded),
+        ),
+        findsOneWidget,
+      );
+
+      // Our Services 4x2 Grid visible above floating bottom nav bar
+      final gridFinder = find.byType(ServicesHeaderCategoriesWidget);
+      final navFinder = find.byType(AppFloatingNavBar);
+      expect(gridFinder, findsOneWidget);
+      expect(navFinder, findsOneWidget);
+      final gridRect = tester.getRect(gridFinder);
+      final navRect = tester.getRect(navFinder);
+      expect(gridRect.bottom <= navRect.top + 8, isTrue);
+
+      expect(find.descendant(of: gridFinder, matching: find.text('Washroom\nCleaning')), findsOneWidget);
+      expect(find.descendant(of: gridFinder, matching: find.text('Tank\nCleaning')), findsOneWidget);
+      expect(find.descendant(of: gridFinder, matching: find.text('Kitchen\nCleaning')), findsOneWidget);
+      expect(find.descendant(of: gridFinder, matching: find.text('Sofa\nCleaning')), findsOneWidget);
+      expect(find.descendant(of: gridFinder, matching: find.text('Pest\nControl')), findsOneWidget);
+      expect(find.descendant(of: gridFinder, matching: find.text('AC\nService')), findsOneWidget);
+      expect(find.descendant(of: gridFinder, matching: find.text('Plumbing')), findsOneWidget);
+      expect(find.descendant(of: gridFinder, matching: find.text('Car\nWash')), findsOneWidget);
+
+      // Switch to Account tab (slot 4) and switch Festival Theme live
+      final navCtrl = Get.find<InstantServicesNavigationController>();
+      navCtrl.toAccount();
+      await tester.pump();
+      expect(navCtrl.selectedIndex.value, 3);
+      expect(find.byType(FestivalThemeSwitcherCard), findsOneWidget);
+
+      final themeCtrl = FestivalThemeController.instance;
+      themeCtrl.selectThemeById(FestivalThemeIds.makarSankranti);
+      await tester.pump();
+      expect(themeCtrl.activeTheme.value.id, FestivalThemeIds.makarSankranti);
+      expect(themeCtrl.activeTheme.value.festivalTitle, 'Makar Sankranti');
+
+      // Switch back to Home and confirm instant live festival theme update
+      navCtrl.toHome();
+      await tester.pump();
+      expect(find.text('Makar Sankranti'), findsOneWidget);
+
+      // Cycle remaining themes
+      for (final id in [
+        FestivalThemeIds.holi,
+        FestivalThemeIds.diwali,
+        FestivalThemeIds.christmas,
+        FestivalThemeIds.defaultTheme,
+        FestivalThemeIds.newYear,
+      ]) {
+        themeCtrl.selectThemeById(id);
+        await tester.pump();
+        expect(themeCtrl.activeTheme.value.id, id);
+      }
+
+      // Back button safety check from non-Home tab
+      navCtrl.toAccount();
+      await tester.pump();
+      final popScope = tester.widget<PopScope>(
+        find.byWidgetPredicate((widget) => widget is PopScope),
+      );
+      expect(popScope.canPop, isFalse);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(navCtrl.selectedIndex.value, 0);
+
+      // Drain timers
+      await tester.pump(const Duration(seconds: 1));
+    },
+  );
+}

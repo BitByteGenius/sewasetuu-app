@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:sewasetu/app/config/app_modules_config.dart';
 import 'package:sewasetu/core/services/location_service.dart';
 import 'package:sewasetu/modules/home/controllers/home_controller.dart';
 import 'package:sewasetu/modules/profile/profile.dart';
@@ -20,32 +21,57 @@ class HomeBinding extends Bindings {
       Get.lazyPut<StayService>(() => StayService(), fenix: true);
     }
     Get.lazyPut<HomeController>(() => HomeController(), fenix: true);
-    Get.lazyPut<StayController>(() => StayController(), fenix: true);
-    Get.lazyPut<FilterController>(() => FilterController(), fenix: true);
-    Get.lazyPut<BookingsController>(() => BookingsController(), fenix: true);
-    Get.lazyPut<WishlistController>(() => WishlistController(), fenix: true);
     Get.lazyPut<ProfileController>(() => ProfileController(), fenix: true);
 
-    // Initialize dependencies for secondary modules when embedded in Home switcher
-    TripsBinding().dependencies();
-    ShopBinding().dependencies();
-    RentalBinding.ensureInitialized();
+    // -------------------------------------------------------------------------
+    // Feature-flagged vertical bindings.
+    // Flip flags in `lib/app/config/app_modules_config.dart` to re-enable
+    // Stays, Trips, Shop, or Rental bindings without rewriting code.
+    // -------------------------------------------------------------------------
+    if (AppModulesConfig.enableStays ||
+        AppModulesConfig.shouldShowMultiCategoryTabs) {
+      Get.lazyPut<StayController>(() => StayController(), fenix: true);
+      Get.lazyPut<FilterController>(() => FilterController(), fenix: true);
+      Get.lazyPut<BookingsController>(() => BookingsController(), fenix: true);
+      Get.lazyPut<WishlistController>(() => WishlistController(), fenix: true);
+      if (!Get.isRegistered<StayNavigationController>()) {
+        Get.put<StayNavigationController>(StayNavigationController(), permanent: true);
+      }
+    }
 
-    // Register all 4 service navigation controllers
-    if (!Get.isRegistered<StayNavigationController>()) {
-      Get.put<StayNavigationController>(StayNavigationController(), permanent: true);
+    if (AppModulesConfig.enableTrips ||
+        AppModulesConfig.shouldShowMultiCategoryTabs) {
+      TripsBinding().dependencies();
+      if (!Get.isRegistered<TripsNavigationController>()) {
+        Get.put<TripsNavigationController>(TripsNavigationController(), permanent: true);
+      }
     }
-    if (!Get.isRegistered<TripsNavigationController>()) {
-      Get.put<TripsNavigationController>(TripsNavigationController(), permanent: true);
+
+    if (AppModulesConfig.enableShop ||
+        AppModulesConfig.shouldShowMultiCategoryTabs) {
+      ShopBinding().dependencies();
+      if (!Get.isRegistered<ShopNavigationController>()) {
+        Get.put<ShopNavigationController>(ShopNavigationController(), permanent: true);
+      }
     }
-    if (!Get.isRegistered<ShopNavigationController>()) {
-      Get.put<ShopNavigationController>(ShopNavigationController(), permanent: true);
+
+    if (AppModulesConfig.enableRental ||
+        AppModulesConfig.shouldShowMultiCategoryTabs) {
+      RentalBinding.ensureInitialized();
+      if (!Get.isRegistered<RentalNavigationController>()) {
+        Get.put<RentalNavigationController>(RentalNavigationController(), permanent: true);
+      }
     }
-    if (!Get.isRegistered<RentalNavigationController>()) {
-      Get.put<RentalNavigationController>(RentalNavigationController(), permanent: true);
-    }
-    if (!Get.isRegistered<InstantServicesNavigationController>()) {
-      Get.put<InstantServicesNavigationController>(InstantServicesNavigationController(), permanent: true);
+
+    if (AppModulesConfig.enableServices ||
+        AppModulesConfig.shouldShowMultiCategoryTabs) {
+      ServicesBinding().dependencies();
+      if (!Get.isRegistered<InstantServicesNavigationController>()) {
+        Get.put<InstantServicesNavigationController>(
+          InstantServicesNavigationController(),
+          permanent: true,
+        );
+      }
     }
   }
 }

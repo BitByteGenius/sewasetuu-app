@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sewasetu/modules/home_services/home_screen/controllers/instant_services_navigation_controller.dart';
+import 'package:sewasetu/modules/home_services/home_screen/controllers/services_controller.dart';
 import 'package:sewasetu/modules/home_services/home_screen/widgets/instant_services_navigation_bar.dart';
+import 'package:sewasetu/modules/home_services/home_screen/widgets/services_header_categories_widget.dart';
+import 'package:sewasetu/modules/profile/screens/profile_screen.dart';
 import 'package:sewasetu/shared/widgets/app_bar/app_bar.dart';
 import 'package:sewasetu/shared/widgets/app_empty_state.dart';
 
-/// Navigation shell managing tabs and the floating bottom navigation bar
-/// for the Instant Services module.
+/// Navigation shell managing the 4 fixed bottom tabs and the single reusable
+/// floating glassmorphic [AppFloatingNavBar] for the Services Home experience.
 ///
-/// Follows the identical architecture of [StayNavigationShell] and
-/// [TripsNavigationShell]: Scaffold → Stack → IndexedStack + Positioned nav bar.
+/// 0: Home       -> Dedicated Services Home UI
+/// 1: Bookings   -> Active & past service bookings
+/// 2: Categories -> Browsable 4-column services grid
+/// 3: Account    -> Existing Profile & Settings screen
 class InstantServicesNavigationShell extends StatelessWidget {
-  /// The main discovery/explore view (Tab 0), typically the existing [ServicesScreen].
   final Widget discoverView;
 
   const InstantServicesNavigationShell({
@@ -28,27 +32,26 @@ class InstantServicesNavigationShell extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          // Tab views
           Obx(() {
             return IndexedStack(
               index: navCtrl.selectedIndex.value,
               children: [
-                // 0: Discover (Main services listing)
+                // 0: Home
                 discoverView,
 
-                // 1: Categories
-                _buildCategoriesTab(navCtrl),
-
-                // 2: My Bookings
+                // 1: Bookings
                 _buildBookingsTab(navCtrl),
 
-                // 3: Saved Providers
-                _buildSavedTab(navCtrl),
+                // 2: Categories
+                _buildCategoriesTab(navCtrl),
+
+                // 3: Account (Profile with internal bottom scroll clearance)
+                const ProfileScreen(),
               ],
             );
           }),
 
-          // Floating Navigation Bar
+          // Single reusable floating frosted-glass navigation bar
           const Positioned(
             left: 0,
             right: 0,
@@ -56,23 +59,6 @@ class InstantServicesNavigationShell extends StatelessWidget {
             child: InstantServicesNavigationBar(),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildCategoriesTab(InstantServicesNavigationController navCtrl) {
-    return Scaffold(
-      appBar: const SewaAppBar(
-        titleText: 'Service Categories',
-        showBackButton: false,
-      ),
-      body: AppEmptyState(
-        icon: Icons.category_rounded,
-        title: 'Browse Categories',
-        description:
-            'Explore categories like electrical, plumbing, cleaning, tutoring, and more. Coming soon!',
-        actionText: 'Discover Services',
-        onAction: () => navCtrl.toDiscover(),
       ),
     );
   }
@@ -89,25 +75,41 @@ class InstantServicesNavigationShell extends StatelessWidget {
         description:
             'Your upcoming and past service bookings will appear here once confirmed.',
         actionText: 'Book a Service',
-        onAction: () => navCtrl.toDiscover(),
+        onAction: () => navCtrl.toHome(),
       ),
     );
   }
 
-  Widget _buildSavedTab(InstantServicesNavigationController navCtrl) {
+  Widget _buildCategoriesTab(InstantServicesNavigationController navCtrl) {
+    final servicesCtrl = Get.isRegistered<ServicesController>()
+        ? Get.find<ServicesController>()
+        : Get.put(ServicesController());
+
     return Scaffold(
       appBar: const SewaAppBar(
-        titleText: 'Saved Providers',
+        titleText: 'Service Categories',
         showBackButton: false,
       ),
-      body: AppEmptyState(
-        icon: Icons.bookmark_border_rounded,
-        title: 'No Saved Providers',
-        description:
-            'Save your favorite service professionals here to book them quickly next time.',
-        actionText: 'Explore Services',
-        onAction: () => navCtrl.toDiscover(),
-      ),
+      body: Obx(() {
+        final categories = servicesCtrl.headerCategories;
+        if (categories.isEmpty) {
+          return AppEmptyState(
+            icon: Icons.grid_view_rounded,
+            title: 'Browse Categories',
+            description:
+                'Explore cleaning, repairs, AC servicing, painting, and more.',
+            actionText: 'Back to Home',
+            onAction: () => navCtrl.toHome(),
+          );
+        }
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(top: 16, bottom: 120),
+          child: ServicesHeaderCategoriesWidget(
+            categories: categories,
+            onCategoryTap: (cat) => servicesCtrl.onCategorySelected(cat),
+          ),
+        );
+      }),
     );
   }
 }

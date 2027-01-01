@@ -1,11 +1,12 @@
 import 'package:get/get.dart';
 
-/// Navigation controller managing tab selection for the Instant Services module.
+/// Navigation controller managing the 4 fixed bottom navigation slots for the
+/// dedicated Services Home experience:
 ///
-/// 0: Discover (Main services listing)
-/// 1: Categories (Service categories browser)
-/// 2: Bookings (Active & past service bookings)
-/// 3: Saved (Favorited service providers)
+/// 0: Home (Main Services Home UI)
+/// 1: Bookings (Active & past service bookings)
+/// 2: Categories (Service categories browser)
+/// 3: Account (User Profile & Settings)
 class InstantServicesNavigationController extends GetxController {
   final RxInt selectedIndex = 0.obs;
 
@@ -16,7 +17,9 @@ class InstantServicesNavigationController extends GetxController {
   }
 
   void toDiscover() => changeTab(0);
-  void toCategories() => changeTab(1);
-  void toBookings() => changeTab(2);
+  void toHome() => changeTab(0);
+  void toBookings() => changeTab(1);
+  void toCategories() => changeTab(2);
+  void toAccount() => changeTab(3);
   void toSaved() => changeTab(3);
 }

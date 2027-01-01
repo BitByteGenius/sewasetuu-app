@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
 import 'package:sewasetu/shared/widgets/app_network_image.dart';
 import '../models/service_spotlight_item.dart';
+import 'services_section_header.dart';
 
 /// "In the Spotlight" featured service showcase card matching reference design
 class ServicesSpotlightCardWidget extends StatelessWidget {
@@ -23,19 +24,11 @@ class ServicesSpotlightCardWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Section Title
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'In the Spotlight',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
-              color: isDark ? AppColors.textPrimaryDark : const Color(0xFF1E293B),
-            ),
-          ),
+        const ServicesSectionHeader(
+          title: 'In the Spotlight',
+          subtitle: 'Top-rated package this week',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
 
         // Spotlight Card
         Padding(
@@ -143,11 +136,18 @@ class ServicesSpotlightCardWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
 
-                // Trust Badges Row
+                // Trust Badges Row (responsive, zero overflow on 360px screens)
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: spotlight.badges.map((badge) {
-                    return _buildTrustBadge(badge, isDark);
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _buildTrustBadge(badge, isDark),
+                        ),
+                      ),
+                    );
                   }).toList(),
                 ),
                 const SizedBox(height: 14),

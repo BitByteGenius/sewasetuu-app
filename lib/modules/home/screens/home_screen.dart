@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:sewasetu/app/config/app_modules_config.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
 import 'package:sewasetu/modules/home/bindings/home_binding.dart';
 import 'package:sewasetu/modules/home/controllers/home_controller.dart';
@@ -12,9 +13,16 @@ import 'package:sewasetu/modules/shop/screens/shop_screen.dart';
 import 'package:sewasetu/modules/stay/screens/stay_screen.dart';
 import 'package:sewasetu/modules/trips/screens/trips_screen.dart';
 
-/// Main Marketplace Home Page with sticky Location Header.
-/// Only the location header remains sticky at the top, while the service switcher,
-/// search bar, and module screen content scroll smoothly underneath.
+/// Main Marketplace Home Page.
+///
+/// Controlled by [AppModulesConfig]:
+/// - **Services-only mode** (default): Hides the top multi-category switcher
+///   completely (zero layout space) and loads the dedicated Services Home UI
+///   directly as the landing screen.
+/// - **Multi-category mode**: Flip `AppModulesConfig.enableMultiCategoryTabs`
+///   and the desired vertical flags (`enableStays`, `enableShop`, `enableRental`,
+///   `enableTrips`) to `true` to restore the sticky Location Header, multi-tab
+///   switcher, and `IndexedStack` with zero code rewrites.
 class HomeScreen extends GetView<HomeController> {
   const HomeScreen({super.key});
 
@@ -28,6 +36,29 @@ class HomeScreen extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
+    // -------------------------------------------------------------------------
+    // Single-Vertical Dedicated Mode (Default: Services only)
+    // Flip AppModulesConfig.enableMultiCategoryTabs to `true` (and enable other
+    // verticals) in `lib/app/config/app_modules_config.dart` to restore the
+    // multi-category switcher below.
+    // -------------------------------------------------------------------------
+    if (!AppModulesConfig.shouldShowMultiCategoryTabs) {
+      return Obx(() {
+        final isMainFeed = controller.isMainFeedActive;
+        return PopScope(
+          canPop: isMainFeed,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) return;
+            controller.moveToFirstTab();
+          },
+          child: _buildSingleActiveVertical(),
+        );
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Multi-Category Mode (Preserved intact for future re-enablement)
+    // -------------------------------------------------------------------------
     return Obx(() {
       final isDark = Theme.of(context).brightness == Brightness.dark;
       final isMainFeed = controller.isMainFeedActive;
@@ -83,6 +114,22 @@ class HomeScreen extends GetView<HomeController> {
         ),
       );
     });
+  }
+
+  /// Resolves the single active module when multi-category tabs are disabled.
+  Widget _buildSingleActiveVertical() {
+    switch (HomeController.resolveDefaultService()) {
+      case HomeService.instantServices:
+        return const InstantServicesScreen();
+      case HomeService.stay:
+        return const StayScreen();
+      case HomeService.shop:
+        return const ShopScreen();
+      case HomeService.rental:
+        return const RentalScreen();
+      case HomeService.trips:
+        return const TripsScreen();
+    }
   }
 
   Widget _buildStickyLocationHeader(Color themeColor) {

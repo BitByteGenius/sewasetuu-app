@@ -11,18 +11,29 @@ export 'services_routes/service_page_routes.dart';
 export 'home_screen/screens/services_screen.dart';
 export 'home_screen/screens/instant_services_screen.dart';
 export 'home_screen/screens/instant_services_navigation_shell.dart';
+export 'home_screen/controllers/festival_theme_controller.dart';
 export 'home_screen/controllers/instant_services_navigation_controller.dart';
 export 'home_screen/controllers/services_controller.dart';
 export 'home_screen/bindings/services_binding.dart';
 export 'home_screen/widgets/instant_services_navigation_bar.dart';
 export 'home_screen/widgets/home_repair_bottom_sheet.dart';
 export 'home_screen/widgets/instant_services_bottom_sheet.dart';
+export 'home_screen/widgets/festival_hero_artwork.dart';
+export 'home_screen/widgets/festival_theme_switcher_card.dart';
+export 'home_screen/widgets/services_bento_grid_widget.dart';
+export 'home_screen/widgets/services_hero_header_widget.dart';
+export 'home_screen/widgets/services_illustrations.dart';
+export 'home_screen/widgets/services_quick_search_sheet.dart';
+export 'home_screen/widgets/services_section_header.dart';
 
 // Data & Repositories
+export 'home_screen/data/seasonal_campaigns_config.dart';
 export 'home_screen/data/services_mock_data.dart';
 export 'home_screen/data/services_repository.dart';
 
 // Marketplace Models
+export 'home_screen/models/festival_theme_config.dart';
+export 'home_screen/models/seasonal_campaign_model.dart';
 export 'home_screen/models/service_category_item.dart';
 export 'home_screen/models/service_faq_item.dart';
 export 'home_screen/models/service_offer_item.dart';

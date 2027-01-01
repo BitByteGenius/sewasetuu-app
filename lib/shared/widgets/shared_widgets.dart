@@ -6,6 +6,7 @@ export 'app_counter_stepper.dart';
 export 'app_dialog.dart';
 export 'app_divider.dart';
 export 'app_empty_state.dart';
+export 'app_floating_nav_bar.dart';
 export 'app_interactive_map_canvas.dart';
 export 'app_list_tile.dart';
 export 'app_loader.dart';

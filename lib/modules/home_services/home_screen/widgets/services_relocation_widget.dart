@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
 import 'package:sewasetu/shared/widgets/app_network_image.dart';
 import '../models/service_relocation_item.dart';
+import 'services_section_header.dart';
 
 /// "Relocation Simplified" section with side-by-side cards matching reference screenshot 2
 class ServicesRelocationWidget extends StatelessWidget {
@@ -29,17 +30,9 @@ class ServicesRelocationWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Section Title
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Relocation Simplified',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-              ),
-            ),
+          const ServicesSectionHeader(
+            title: 'Relocation Simplified',
+            subtitle: 'Safe packing & shifting',
           ),
           const SizedBox(height: 14),
 

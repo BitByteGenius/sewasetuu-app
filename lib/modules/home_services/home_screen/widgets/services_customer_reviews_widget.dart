@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
 import 'package:sewasetu/shared/widgets/app_network_image.dart';
 import '../models/service_review_item.dart';
+import 'services_section_header.dart';
 
 /// Horizontally scrollable Customer Reviews section matching screenshot 2
 class ServicesCustomerReviewsWidget extends StatefulWidget {
@@ -40,17 +41,9 @@ class _ServicesCustomerReviewsWidgetState extends State<ServicesCustomerReviewsW
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Section Title
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Customer Reviews',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
-              color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-            ),
-          ),
+        const ServicesSectionHeader(
+          title: 'Customer Reviews',
+          subtitle: 'What homeowners say',
         ),
         const SizedBox(height: 14),
 

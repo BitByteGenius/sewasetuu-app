@@ -6,6 +6,7 @@ import 'package:sewasetu/app/theme/app_radius.dart';
 import 'package:sewasetu/app/theme/app_spacing.dart';
 import 'package:sewasetu/app/theme/app_text_styles.dart';
 import 'package:sewasetu/modules/home/controllers/home_controller.dart';
+import 'package:sewasetu/modules/home_services/home_screen/widgets/festival_theme_switcher_card.dart';
 import 'package:sewasetu/modules/profile/bindings/profile_binding.dart';
 import 'package:sewasetu/modules/profile/controllers/profile_controller.dart';
 import 'package:sewasetu/shared/widgets/app_badge.dart';
@@ -37,7 +38,12 @@ class ProfileScreen extends GetView<ProfileController> {
           ),
         ),
       body: SingleChildScrollView(
-        padding: AppSpacing.screenPadding,
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(context).padding.bottom + 100,
+        ),
         child: Column(
           children: [
             // User Card with Edit Action
@@ -230,7 +236,11 @@ class ProfileScreen extends GetView<ProfileController> {
                 ],
               ),
             ),
-            AppSpacing.gapV32,
+            AppSpacing.gapV20,
+
+            // Dynamic Festival Theme Live Switcher (API Mock)
+            const FestivalThemeSwitcherCard(),
+            AppSpacing.gapV16,
           ],
         ),
       ),

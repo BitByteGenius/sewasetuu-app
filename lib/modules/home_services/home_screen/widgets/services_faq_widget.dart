@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
 import '../models/service_faq_item.dart';
+import 'services_section_header.dart';
 
 /// Frequently Asked Questions expandable accordion widget matching screenshot 2
 class ServicesFaqWidget extends StatelessWidget {
@@ -26,17 +27,9 @@ class ServicesFaqWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Section Title
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Frequently Asked Questions',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
-              color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-            ),
-          ),
+        const ServicesSectionHeader(
+          title: 'Frequently Asked Questions',
+          subtitle: 'Quick answers before you book',
         ),
         const SizedBox(height: 14),
 

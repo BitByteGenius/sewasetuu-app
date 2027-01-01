@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
 import 'package:sewasetu/shared/widgets/app_network_image.dart';
 import '../models/service_subcategory_item.dart';
+import 'services_section_header.dart';
 
 /// Horizontally scrolling circular subcategory service items with "See All >" header
 class ServicesCircularSubcategoriesWidget extends StatelessWidget {
@@ -31,54 +32,12 @@ class ServicesCircularSubcategoriesWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header with "See All >"
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                    color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              InkWell(
-                onTap: onSeeAll,
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'See All',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.primaryLight : const Color(0xFF0F766E),
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 16,
-                        color: isDark ? AppColors.primaryLight : const Color(0xFF0F766E),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+        ServicesSectionHeader(
+          title: title,
+          actionLabel: 'See All',
+          onActionTap: onSeeAll,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
 
         // Horizontal Circular List
         SizedBox(

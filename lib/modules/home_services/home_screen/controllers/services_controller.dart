@@ -4,7 +4,11 @@ import 'package:get/get.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
 import 'package:sewasetu/modules/home_services/home_cleaning/widgets/home_cleaning_bottom_sheet.dart';
 import 'package:sewasetu/shared/enums/view_state.dart';
+import '../data/seasonal_campaigns_config.dart';
 import '../data/services_repository.dart';
+import '../models/festival_theme_config.dart';
+import '../models/seasonal_campaign_model.dart';
+import 'festival_theme_controller.dart';
 import '../models/service_category_item.dart';
 import '../models/service_faq_item.dart';
 import '../models/service_offer_item.dart';
@@ -32,6 +36,17 @@ class ServicesController extends GetxController {
   // Track expanded FAQs
   final expandedFaqIds = <String>{}.obs;
 
+  // Single global reactive festival theme shared with the Account preview switcher
+  FestivalThemeController get themeController =>
+      FestivalThemeController.instance;
+  Rx<FestivalThemeConfig> get activeFestivalTheme =>
+      themeController.activeTheme;
+
+  // Dynamic seasonal / festive campaign driving promotional metadata
+  final Rx<SeasonalCampaignModel> activeCampaign =
+      SeasonalCampaignsConfig.resolveActiveCampaign().obs;
+  final allCampaigns = <SeasonalCampaignModel>[].obs;
+
   // Data streams (decoupled via ServicesRepository for 1-click backend integration)
   final headerCategories = <ServiceCategoryItem>[].obs;
   final promotionalOffers = <ServiceOfferItem>[].obs;
@@ -46,7 +61,50 @@ class ServicesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    refreshCampaign();
     loadServicesData();
+  }
+
+  /// Resolves the active festival theme & campaign (ready for Remote Config / API JSON).
+  void refreshCampaign({
+    String? overrideThemeId,
+    List<Map<String, dynamic>>? remoteThemesJson,
+    List<Map<String, dynamic>>? remoteJson,
+  }) {
+    themeController.loadThemes(
+      overrideThemeId: overrideThemeId,
+      remoteThemesJson: remoteThemesJson,
+    );
+    allCampaigns.assignAll(
+      SeasonalCampaignsConfig.parseCampaigns(remoteJson: remoteJson),
+    );
+    activeCampaign.value = SeasonalCampaignsConfig.resolveActiveCampaign(
+      remoteJson: remoteJson,
+    );
+  }
+
+  /// Switches the active festival theme immediately by ID (`'makar_sankranti'`,
+  /// `'christmas'`, `'new_year'`, `'holi'`, `'diwali'`, `'default'`).
+  void switchFestivalTheme(String themeId) {
+    themeController.selectThemeById(themeId);
+  }
+
+  /// Voice search handler wired to the Microphone icon in the Services search bar.
+  void onVoiceSearchTap() {
+    Get.snackbar(
+      'Voice Search',
+      'Speak your service (e.g., "AC service", "washroom cleaning") — speech-to-text coming soon!',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: const Color(0xFF0F172A),
+      colorText: AppColors.textWhite,
+      duration: const Duration(seconds: 2),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 14,
+      icon: Icon(
+        Icons.mic_rounded,
+        color: activeFestivalTheme.value.accentColor,
+      ),
+    );
   }
 
   /// Initial load / API fetch with parallel execution and state management

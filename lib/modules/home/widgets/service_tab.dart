@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sewasetu/app/config/app_modules_config.dart';
 import 'package:sewasetu/modules/home/controllers/home_controller.dart';
 import 'package:sewasetu/modules/home/widgets/home_dynamic_search_bar_widget.dart';
 import 'package:sewasetu/modules/home/widgets/home_service_switcher_widget.dart';
 
-/// connected service tab switcher, and dynamic search bar into one continuous surface.
+/// Connected service tab switcher and dynamic search bar on one continuous surface.
+///
+/// Controlled by [AppModulesConfig.shouldShowMultiCategoryTabs]: when disabled,
+/// [HomeServiceSwitcherWidget] is completely omitted and occupies zero space.
 class ServiceTab extends StatelessWidget {
   const ServiceTab({super.key});
 
@@ -45,10 +49,12 @@ class ServiceTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
-          children: const [
-            HomeServiceSwitcherWidget(),
-            HomeDynamicSearchBarWidget(),
-            SizedBox(height: 6),
+          children: [
+            // Flip AppModulesConfig.enableMultiCategoryTabs to `true` to show switcher tabs.
+            if (AppModulesConfig.shouldShowMultiCategoryTabs)
+              const HomeServiceSwitcherWidget(),
+            const HomeDynamicSearchBarWidget(),
+            const SizedBox(height: 6),
           ],
         ),
       );

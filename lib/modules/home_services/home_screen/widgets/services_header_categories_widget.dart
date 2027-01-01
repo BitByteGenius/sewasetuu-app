@@ -1,211 +1,171 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
-import 'package:sewasetu/shared/widgets/app_network_image.dart';
 import '../models/service_category_item.dart';
+import 'services_illustrations.dart';
+import 'services_section_header.dart';
 
-/// 4x2 Grid of primary service category cards matching the reference header layout
+/// Descriptor for the clean 4-column, 2-row "Our Services" illustrated grid.
+@immutable
+class _ServiceGridTile {
+  final String label;
+  final String categoryKey;
+  final ServiceIllustrationType illustration;
+  final Color pastelBg;
+  // Kept optional for hot-reload compatibility with older VM snapshots.
+  final IconData? icon;
+  final Color? tint;
+
+  const _ServiceGridTile({
+    required this.label,
+    required this.categoryKey,
+    required this.illustration,
+    required this.pastelBg,
+  })  : icon = null,
+        tint = null;
+}
+
+/// "Our Services" 4-column, 2-row grid featuring soft pastel squircle
+/// containers (`borderRadius: 16`) and rich custom illustrated icons.
 class ServicesHeaderCategoriesWidget extends StatelessWidget {
   final List<ServiceCategoryItem> categories;
   final ValueChanged<String> onCategoryTap;
+  final VoidCallback? onSeeAllTap;
+  final Color? accentColor;
 
   const ServicesHeaderCategoriesWidget({
     super.key,
     required this.categories,
     required this.onCategoryTap,
+    this.onSeeAllTap,
+    this.accentColor,
   });
+
+  static const List<_ServiceGridTile> _tiles = [
+    _ServiceGridTile(
+      label: 'Washroom\nCleaning',
+      categoryKey: 'Home Cleaning',
+      illustration: ServiceIllustrationType.washroomCleaning,
+      pastelBg: Color(0xFFE0F2FE),
+    ),
+    _ServiceGridTile(
+      label: 'Tank\nCleaning',
+      categoryKey: 'Home Cleaning',
+      illustration: ServiceIllustrationType.tankCleaning,
+      pastelBg: Color(0xFFCCFBF1),
+    ),
+    _ServiceGridTile(
+      label: 'Kitchen\nCleaning',
+      categoryKey: 'Home Cleaning',
+      illustration: ServiceIllustrationType.kitchenCleaning,
+      pastelBg: Color(0xFFFEF3C7),
+    ),
+    _ServiceGridTile(
+      label: 'Sofa\nCleaning',
+      categoryKey: 'Home Cleaning',
+      illustration: ServiceIllustrationType.sofaCleaning,
+      pastelBg: Color(0xFFEDE9FE),
+    ),
+    _ServiceGridTile(
+      label: 'Pest\nControl',
+      categoryKey: 'Pest Control',
+      illustration: ServiceIllustrationType.pestControl,
+      pastelBg: Color(0xFFFEE2E2),
+    ),
+    _ServiceGridTile(
+      label: 'AC\nService',
+      categoryKey: 'AC Service & Appliances',
+      illustration: ServiceIllustrationType.acService,
+      pastelBg: Color(0xFFDBEAFE),
+    ),
+    _ServiceGridTile(
+      label: 'Plumbing',
+      categoryKey: 'Home Repair',
+      illustration: ServiceIllustrationType.plumbing,
+      pastelBg: Color(0xFFD1FAE5),
+    ),
+    _ServiceGridTile(
+      label: 'Car\nWash',
+      categoryKey: 'Car Wash',
+      illustration: ServiceIllustrationType.carWash,
+      pastelBg: Color(0xFFFCE7F3),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Section Title: Home Services
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
-              'Home Services',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : const Color(0xFF0F172A),
-              ),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: categories.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
-                childAspectRatio: 0.74,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 8,
-              ),
-              itemBuilder: (context, index) {
-                final item = categories[index];
-                return _buildCategoryCard(context, item, isDark);
-              },
-            ),
-          )
-        ]);
-  }
-
-  Widget _buildCategoryCard(
-      BuildContext context, ServiceCategoryItem item, bool isDark) {
-    return GestureDetector(
-      onTap: () => onCategoryTap(item.title.replaceAll('\n', ' ')),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.surfaceDark : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDark ? AppColors.borderDark : const Color(0xFFE2E8F0),
-            width: 1.1,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ServicesSectionHeader(
+          title: 'Our Services',
+          accentColor: accentColor,
+          actionLabel: onSeeAllTap != null ? 'See all' : null,
+          onActionTap: onSeeAllTap,
         ),
-        child: Column(
-          children: [
-            // Top: Category Title
-            Expanded(
-              flex: 4,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                child: Center(
-                  child: Text(
-                    item.title,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      height: 1.15,
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : const Color(0xFF1E293B),
-                    ),
-                  ),
-                ),
-              ),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            itemCount: _tiles.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4,
+              childAspectRatio: 0.80,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 8,
             ),
-
-            // Bottom: Image or Instant Services Graphic
-            Expanded(
-              flex: 6,
-              child: ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(15),
-                  bottomRight: Radius.circular(15),
-                ),
-                child: item.isInstant
-                    ? _buildInstantServiceGraphic(isDark)
-                    : Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          AppNetworkImage(
-                            imageUrl: item.imageUrl,
-                            fit: BoxFit.cover,
-                            borderRadius: const BorderRadius.only(
-                              bottomLeft: Radius.circular(15),
-                              bottomRight: Radius.circular(15),
-                            ),
-                          ),
-                          // Subtle top gradient shadow
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  (isDark
-                                          ? AppColors.surfaceDark
-                                          : Colors.white)
-                                      .withValues(alpha: 0.15),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-          ],
+            itemBuilder: (context, index) => _buildTile(_tiles[index], isDark),
+          ),
         ),
-      ),
+      ],
     );
   }
 
-  Widget _buildInstantServiceGraphic(bool isDark) {
-    return Container(
-      width: double.infinity,
-      color: isDark
-          ? const Color(0xFF1E1B4B).withValues(alpha: 0.5)
-          : const Color(0xFFF5F3FF),
-      child: Stack(
-        alignment: Alignment.center,
+  Widget _buildTile(_ServiceGridTile tile, bool isDark) {
+    final bgColor =
+        isDark ? tile.pastelBg.withValues(alpha: 0.14) : tile.pastelBg;
+
+    return InkWell(
+      onTap: () => onCategoryTap(tile.categoryKey),
+      borderRadius: BorderRadius.circular(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Clock ticks subtle background
-          Positioned(
-            bottom: -8,
-            child: Icon(
-              Icons.schedule_rounded,
-              size: 44,
-              color: const Color(0xFF8B5CF6)
-                  .withValues(alpha: isDark ? 0.18 : 0.12),
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            alignment: Alignment.center,
+            child: ServiceIllustration(
+              type: tile.illustration,
+              size: 40,
             ),
           ),
-          // Purple lightning & 15 mins badge
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.bolt_rounded,
-                color: Color(0xFF6D28D9),
-                size: 20,
+          const SizedBox(height: 6),
+          Expanded(
+            child: Text(
+              tile.label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 10.8,
+                fontWeight: FontWeight.w600,
+                height: 1.15,
+                letterSpacing: -0.15,
+                color: isDark
+                    ? AppColors.textPrimaryDark
+                    : AppColors.textPrimaryLight,
               ),
-              const SizedBox(width: 2),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '15',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      height: 1.0,
-                      color: const Color(0xFF5B21B6),
-                    ),
-                  ),
-                  Text(
-                    'mins',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      height: 1.0,
-                      color: const Color(0xFF6D28D9),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ],
       ),

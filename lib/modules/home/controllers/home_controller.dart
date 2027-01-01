@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sewasetu/app/config/app_modules_config.dart';
 import 'package:sewasetu/app/routes/app_routes.dart';
 import 'package:sewasetu/core/services/location_service.dart';
 import 'package:sewasetu/modules/home_services/home_screen/controllers/instant_services_navigation_controller.dart';
@@ -140,8 +141,22 @@ class HomeController extends GetxController {
   final RxList<PropertyModel> recentlyViewedStays = <PropertyModel>[].obs;
   final RxInt unreadNotificationCount = 2.obs;
 
-  // Service Switcher Observable
-  final Rx<HomeService> selectedService = HomeService.stay.obs;
+  /// Resolves the initial/default vertical based on [AppModulesConfig].
+  static HomeService resolveDefaultService() {
+    if (AppModulesConfig.enableServices &&
+        !AppModulesConfig.shouldShowMultiCategoryTabs) {
+      return HomeService.instantServices;
+    }
+    if (AppModulesConfig.enableStays) return HomeService.stay;
+    if (AppModulesConfig.enableServices) return HomeService.instantServices;
+    if (AppModulesConfig.enableShop) return HomeService.shop;
+    if (AppModulesConfig.enableRental) return HomeService.rental;
+    if (AppModulesConfig.enableTrips) return HomeService.trips;
+    return HomeService.instantServices;
+  }
+
+  // Service Switcher Observable (defaults to active module per AppModulesConfig)
+  final Rx<HomeService> selectedService = resolveDefaultService().obs;
 
   /// Returns whether the active primary service's bottom navigation bar is currently on its
   /// main discovery feed (tab 0: Stay Explore, Trips Discover, Shop Home, Rental Explore).
@@ -188,8 +203,12 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadHomeData();
-    ever(locationService.selectedCity, (_) => loadNearbyStays());
+    // Flip AppModulesConfig.enableStays to `true` to load stay discovery feeds at startup.
+    if (AppModulesConfig.enableStays ||
+        AppModulesConfig.shouldShowMultiCategoryTabs) {
+      loadHomeData();
+      ever(locationService.selectedCity, (_) => loadNearbyStays());
+    }
     // Auto-detect and set user GPS location on startup
     locationService.initAutoLocation();
   }
