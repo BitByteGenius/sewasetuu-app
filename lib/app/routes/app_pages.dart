@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sewasetu/app/routes/app_routes.dart';
+import 'package:sewasetu/features/wallet/wallet.dart';
 import 'package:sewasetu/modules/auth/auth.dart';
 import 'package:sewasetu/modules/home/home.dart';
 import 'package:sewasetu/modules/notifications/notifications.dart';
@@ -183,6 +184,21 @@ abstract class AppPages {
     GetPage(
       name: AppRoutes.coupons,
       page: () => const CouponsScreen(),
+      transition: Transition.rightToLeftWithFade,
+    ),
+    GetPage(
+      name: AppRoutes.wallet,
+      page: () => const WalletHomeScreen(),
+      transition: Transition.rightToLeftWithFade,
+    ),
+    GetPage(
+      name: AppRoutes.walletHistory,
+      page: () => const WalletHistoryScreen(),
+      transition: Transition.rightToLeftWithFade,
+    ),
+    GetPage(
+      name: AppRoutes.refer,
+      page: () => const ReferEarnScreen(),
       transition: Transition.rightToLeftWithFade,
     ),
     GetPage(

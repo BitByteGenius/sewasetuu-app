@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/routes/app_routes.dart';
+import 'package:sewasetu/features/wallet/controllers/wallet_controller.dart';
 import 'package:sewasetu/modules/home/controllers/home_controller.dart';
 import 'package:sewasetu/modules/home/widgets/location_selector_modal.dart';
 import 'package:sewasetu/modules/home_services/controller/home_services_cart_controller.dart';
@@ -31,6 +32,7 @@ class ServicesHeroLocationBar extends StatelessWidget {
     final homeController = Get.isRegistered<HomeController>()
         ? Get.find<HomeController>()
         : null;
+    final walletController = WalletController.instance;
     final gradientColors = festivalTheme.resolvedGradient(isDark: isDark);
     final useDarkText = !isDark && festivalTheme.usesDarkTextOnLight;
     final primaryTextColor =
@@ -43,7 +45,7 @@ class ServicesHeroLocationBar extends StatelessWidget {
         : Colors.white.withValues(alpha: 0.16);
     final pillBorder = useDarkText
         ? Colors.white.withValues(alpha: 0.72)
-        : Colors.white.withValues(alpha: 0.24);
+        : Colors.white.withValues(alpha: 0.28);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -79,7 +81,9 @@ class ServicesHeroLocationBar extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  // Left: Expanded Location Block (short label + 6dp green live dot + 1-line address)
                   Expanded(
                     child: GestureDetector(
                       onTap: () => LocationSelectorModal.show(context),
@@ -95,10 +99,11 @@ class ServicesHeroLocationBar extends StatelessWidget {
                           Expanded(
                             child: homeController != null
                                 ? Obx(() {
-                                    final title = homeController
-                                            .locationTitle.isNotEmpty
-                                        ? homeController.locationTitle
-                                        : 'Your Location';
+                                    final rawTitle =
+                                        homeController.locationTitle.trim();
+                                    final title = _resolveShortLocationLabel(
+                                      rawTitle,
+                                    );
                                     final subtitle = homeController
                                             .locationService.isLocating.value
                                         ? 'Detecting location...'
@@ -111,7 +116,7 @@ class ServicesHeroLocationBar extends StatelessWidget {
                                     );
                                   })
                                 : _LocationLabel(
-                                    title: 'Your Location',
+                                    title: 'Location',
                                     subtitle: 'Tap to select address',
                                     primaryColor: primaryTextColor,
                                     secondaryColor: secondaryTextColor,
@@ -122,56 +127,112 @@ class ServicesHeroLocationBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  RepaintBoundary(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(13),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                        child: Material(
-                          color: pillFill,
-                          borderRadius: BorderRadius.circular(13),
-                          child: InkWell(
-                            onTap: () => Get.toNamed(AppRoutes.notifications),
-                            borderRadius: BorderRadius.circular(13),
-                            child: Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(13),
-                                border: Border.all(color: pillBorder, width: 1),
-                              ),
-                              alignment: Alignment.center,
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  Icon(
-                                    Icons.notifications_none_rounded,
-                                    color: primaryTextColor,
-                                    size: 20,
+
+                  // Right: [ 🪙 ₹150 ] [ 🔔 ] cluster (8dp spacing)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // 1. Elongated Frosted Wallet / Cashback Pill (height: 36, pill radius)
+                      RepaintBoundary(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                            child: Material(
+                              color: pillFill,
+                              borderRadius: BorderRadius.circular(999),
+                              child: InkWell(
+                                onTap: () => Get.toNamed(AppRoutes.wallet),
+                                borderRadius: BorderRadius.circular(999),
+                                child: Container(
+                                  height: 36,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
                                   ),
-                                  Positioned(
-                                    top: -1,
-                                    right: -1,
-                                    child: Container(
-                                      width: 7,
-                                      height: 7,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFFB7185),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: gradientColors.first,
-                                          width: 1.2,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(999),
+                                    border:
+                                        Border.all(color: pillBorder, width: 1),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.monetization_on_rounded,
+                                        color: Color(0xFFFBBF24),
+                                        size: 16,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Obx(
+                                        () => _buildWalletText(
+                                          walletController.totalBalance,
+                                          primaryTextColor,
                                         ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+
+                      // 2. Compact Circular Frosted Notification Bell (36x36)
+                      RepaintBoundary(
+                        child: ClipOval(
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                            child: Material(
+                              color: pillFill,
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                onTap: () =>
+                                    Get.toNamed(AppRoutes.notifications),
+                                customBorder: const CircleBorder(),
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border:
+                                        Border.all(color: pillBorder, width: 1),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Icon(
+                                        Icons.notifications_none_rounded,
+                                        color: primaryTextColor,
+                                        size: 19,
+                                      ),
+                                      Positioned(
+                                        top: 0,
+                                        right: 0,
+                                        child: Container(
+                                          width: 7,
+                                          height: 7,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFEF4444),
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: gradientColors.first,
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -179,6 +240,30 @@ class ServicesHeroLocationBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  String _resolveShortLocationLabel(String rawTitle) {
+    if (rawTitle.isEmpty ||
+        rawTitle.toLowerCase() == 'current location' ||
+        rawTitle.toLowerCase() == 'your location') {
+      return 'Location';
+    }
+    return rawTitle.split(',').first.trim();
+  }
+
+  Widget _buildWalletText(double balance, Color textColor) {
+    final label =
+        balance > 0 ? '₹${balance.toStringAsFixed(0)}' : 'Earn ₹100';
+    return Text(
+      label,
+      style: GoogleFonts.plusJakartaSans(
+        fontSize: 12,
+        fontWeight: FontWeight.w800,
+        color: textColor,
+        letterSpacing: -0.1,
+      ),
+      maxLines: 1,
     );
   }
 }
@@ -801,6 +886,23 @@ class _LocationLabel extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Subtle 6dp glowing green live-serviceable indicator dot
+            Container(
+              width: 6,
+              height: 6,
+              margin: const EdgeInsets.only(right: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFF22C55E),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF22C55E).withValues(alpha: 0.65),
+                    blurRadius: 5,
+                    spreadRadius: 1,
+                  ),
+                ],
+              ),
+            ),
             Flexible(
               child: Text(
                 title,

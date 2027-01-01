@@ -161,7 +161,7 @@ void main() {
       expect(find.byType(ServiceTab), findsNothing);
       expect(find.byType(HomeLocationHeaderWidget), findsNothing);
 
-      // Top scrollable Location row has notification bell, zero profile icon
+      // Top scrollable Location row has green dot, frosted Wallet pill, compact circular bell, zero profile icon
       final locationBarFinder = find.byType(ServicesHeroLocationBar);
       expect(locationBarFinder, findsOneWidget);
       expect(
@@ -170,6 +170,20 @@ void main() {
           matching: find.byIcon(Icons.person_outline_rounded),
         ),
         findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: locationBarFinder,
+          matching: find.byIcon(Icons.monetization_on_rounded),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: locationBarFinder,
+          matching: find.text('₹150'),
+        ),
+        findsOneWidget,
       );
       expect(
         find.descendant(

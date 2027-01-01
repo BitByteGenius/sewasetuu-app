@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
+import 'package:sewasetu/features/wallet/controllers/wallet_controller.dart';
+import 'package:sewasetu/features/wallet/widgets/checkout_wallet_strip.dart';
 import 'package:sewasetu/shared/widgets/app_bar/sewa_app_bar.dart';
 import 'package:sewasetu/shared/widgets/app_network_image.dart';
 import '../home_cleaning/controller/my_cart_controller.dart';
@@ -57,6 +59,13 @@ class MyCartWidgets extends StatelessWidget {
 
                     // 2. Recommended Add-ons Section (Separate cards)
                     _buildRecommendedAddonsSection(context, controller, isDark),
+
+                    const SizedBox(height: 20),
+
+                    // 3. Two-Bucket Wallet Redemption Toggle & Dynamic Bill Summary
+                    CheckoutWalletStrip(
+                      orderSubtotal: controller.totalCartPrice,
+                    ),
 
                     const SizedBox(height: 24),
                   ],
@@ -521,15 +530,61 @@ class MyCartWidgets extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Total Amount
-              Text(
-                '₹${controller.totalCartPrice.toStringAsFixed(0)}',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  color: isDark ? AppColors.textPrimaryDark : const Color(0xFF0F172A),
-                ),
-              ),
+              // Dynamic Net Payable Amount (updates live when wallet toggle changes)
+              Obx(() {
+                final calc = WalletController.instance
+                    .calculateCheckout(controller.totalCartPrice);
+                final hasDiscount = calc.isWalletApplied && calc.hasAnySavings;
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          '₹${calc.netPayable.toStringAsFixed(0)}',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : const Color(0xFF0F172A),
+                          ),
+                        ),
+                        if (hasDiscount) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            '₹${calc.orderSubtotal.toStringAsFixed(0)}',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isDark
+                                  ? AppColors.textMutedDark
+                                  : const Color(0xFF94A3B8),
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (hasDiscount)
+                      Text(
+                        'Saved ₹${calc.totalSavings.toStringAsFixed(0)} with Wallet',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: isDark
+                              ? const Color(0xFF4ADE80)
+                              : const Color(0xFF15803D),
+                        ),
+                      ),
+                  ],
+                );
+              }),
 
               // Select Address CTA Button
               ElevatedButton(

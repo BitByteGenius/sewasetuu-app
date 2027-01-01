@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:sewasetu/features/wallet/controllers/wallet_controller.dart';
 import '../../controller/home_services_cart_controller.dart';
 import '../data/kitchen_cleaning_data.dart';
 import '../models/kitchen_cleaning_model.dart';
@@ -56,12 +57,27 @@ class MyCartController extends GetxController {
     return getItemQuantity(serviceId) > 0;
   }
 
-  /// Handle checkout CTA / address selection action
-  void proceedToAddressSelection() {
+  /// Handle checkout CTA / address selection action with atomic idempotent
+  /// wallet hold (`checkout_${bookingId}`) when Wallet balance is toggled on.
+  Future<void> proceedToAddressSelection() async {
     HapticFeedback.mediumImpact();
+    final subtotal = totalCartPrice;
+    final walletController = WalletController.instance;
+    final calc = walletController.calculateCheckout(subtotal);
+    final bookingId = 'ORD${DateTime.now().millisecondsSinceEpoch}';
+
+    await walletController.applyCheckoutHold(
+      bookingId: bookingId,
+      orderSubtotal: subtotal,
+    );
+
+    final summaryNote = calc.isWalletApplied && calc.hasAnySavings
+        ? 'Wallet applied (-₹${calc.totalSavings.toStringAsFixed(0)}). Payable: ₹${calc.netPayable.toStringAsFixed(0)}'
+        : 'Proceeding to address selection with total: ₹${calc.netPayable.toStringAsFixed(0)}';
+
     Get.snackbar(
       'Select Address',
-      'Proceeding to address selection with total: ₹${totalCartPrice.toStringAsFixed(0)}',
+      summaryNote,
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: const Color(0xFF0F766E),
       colorText: Colors.white,

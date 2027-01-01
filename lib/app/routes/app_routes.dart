@@ -40,6 +40,9 @@ abstract class AppRoutes {
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';
   static const String coupons = '/profile/coupons';
+  static const String wallet = '/wallet';
+  static const String walletHistory = '/wallet/history';
+  static const String refer = '/refer';
   static const String notifications = '/notifications';
   static const String payment = '/payment';
   static const String noInternet = '/no-internet';

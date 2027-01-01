@@ -183,6 +183,16 @@ class ProfileScreen extends GetView<ProfileController> {
                   ),
                   const Divider(height: 1),
 
+                  // Wallet & Rewards
+                  _buildMenuItem(
+                    isDark: isDark,
+                    icon: Icons.account_balance_wallet_outlined,
+                    title: 'Wallet & Rewards',
+                    subtitle: 'Refund credit, reward coins & referrals',
+                    onTap: () => Get.toNamed(AppRoutes.wallet),
+                  ),
+                  const Divider(height: 1),
+
                   // Coupons & Offers
                   _buildMenuItem(
                     isDark: isDark,
