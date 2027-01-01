@@ -1,6 +1,23 @@
 import 'package:get/get.dart';
 import '../models/festival_theme_config.dart';
 
+/// Single API integration hook for fetching the live active festival theme.
+///
+/// To connect a REST API, CMS JSON, or Firebase Remote Config later, replace
+/// the body of [fetchActiveTheme] with a single network call.
+abstract final class FestivalThemeService {
+  static Future<FestivalThemeConfig> fetchActiveTheme({
+    String? overrideThemeId,
+    List<Map<String, dynamic>>? remoteThemesJson,
+  }) async {
+    // TODO: Replace local preset fetch with live API/Remote Config response
+    return SeasonalThemeProvider.resolve(
+      overrideThemeId: overrideThemeId,
+      remoteJson: remoteThemesJson,
+    );
+  }
+}
+
 /// Global reactive controller managing the active [FestivalThemeConfig].
 ///
 /// Single source of truth shared between the `Home` hero banner and the live
@@ -14,10 +31,11 @@ class FestivalThemeController extends GetxController {
     return Get.put(FestivalThemeController(), permanent: true);
   }
 
-  /// All available festival themes loaded from the JSON schema.
+  /// All 18 available festival & brand themes loaded from the JSON schema.
   final RxList<FestivalThemeConfig> allThemes = <FestivalThemeConfig>[].obs;
 
-  /// Currently active theme powering hero gradient, greeting, artwork & accents.
+  /// Currently active theme powering hero gradient, greeting, ambient effect,
+  /// artwork, and accent bars.
   final Rx<FestivalThemeConfig> activeTheme =
       SeasonalThemeProvider.resolve().obs;
 
@@ -28,17 +46,16 @@ class FestivalThemeController extends GetxController {
   }
 
   /// Loads festival theme presets and resolves the active theme for today.
-  void loadThemes({
+  Future<void> loadThemes({
     String? overrideThemeId,
     List<Map<String, dynamic>>? remoteThemesJson,
-  }) {
-    // TODO: Replace local preset fetch with live API/Remote Config response
+  }) async {
     final sourceJson = remoteThemesJson ?? SeasonalThemeProvider.presetsJson;
     final parsed = SeasonalThemeProvider.parseThemes(remoteJson: sourceJson);
     allThemes.assignAll(parsed);
-    activeTheme.value = SeasonalThemeProvider.resolve(
+    activeTheme.value = await FestivalThemeService.fetchActiveTheme(
       overrideThemeId: overrideThemeId,
-      remoteJson: sourceJson,
+      remoteThemesJson: sourceJson,
     );
   }
 
@@ -68,24 +85,13 @@ class FestivalThemeController extends GetxController {
             overrideThemeId: FestivalThemeIds.defaultTheme,
           );
 
-    final updated = FestivalThemeConfig(
-      id: base.id,
-      greetingPrefix: base.greetingPrefix,
+    final updated = base.copyWith(
       festivalTitle: (title != null && title.trim().isNotEmpty)
           ? title.trim()
           : base.festivalTitle,
       tagline: (tagline != null && tagline.trim().isNotEmpty)
           ? tagline.trim()
           : base.tagline,
-      heroArtworkAsset: base.heroArtworkAsset,
-      artworkUrl: base.artworkUrl,
-      artworkType: base.artworkType,
-      gradientHexColors: base.gradientHexColors,
-      accentHex: base.accentHex,
-      startDate: base.startDate,
-      endDate: base.endDate,
-      isActive: base.isActive,
-      deepLinkRoute: base.deepLinkRoute,
     );
 
     if (idx >= 0) {

@@ -95,9 +95,12 @@ class ServicesHeroHeaderWidget extends StatelessWidget {
               ),
             ),
 
-            // 60/120fps Festival Animation Layer (RepaintBoundary + IgnorePointer)
+            // 60/120fps Festival Ambient Layer (RepaintBoundary + IgnorePointer)
             Positioned.fill(
-              child: FestivalHeroAnimationLayer(themeId: festivalTheme.id),
+              child: FestivalAmbientLayer(
+                effectType: festivalTheme.effectType,
+                themeId: festivalTheme.id,
+              ),
             ),
 
             // Main hero content (all 5 Bento cards fully contained inside + 16dp bottom padding)
@@ -136,11 +139,12 @@ class ServicesHeroHeaderWidget extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
 
-                            // 3. Dynamic Festival Greeting + Borderless Right-Side Illustration
+                            // 3. Left 55% Festival Copy + Right 45% Seamless Cultural Artwork
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Expanded(
+                                  flex: 55,
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -153,7 +157,16 @@ class ServicesHeroHeaderWidget extends StatelessWidget {
                                           fontWeight: FontWeight.w600,
                                           color: secondaryTextColor,
                                           height: 1.15,
+                                          shadows: const [
+                                            Shadow(
+                                              color: Colors.black26,
+                                              blurRadius: 6,
+                                              offset: Offset(0, 1),
+                                            ),
+                                          ],
                                         ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                       FittedBox(
                                         fit: BoxFit.scaleDown,
@@ -161,31 +174,44 @@ class ServicesHeroHeaderWidget extends StatelessWidget {
                                         child: Text(
                                           festivalTheme.festivalTitle,
                                           style: GoogleFonts.plusJakartaSans(
-                                            fontSize: 23,
+                                            fontSize: 22.5,
                                             fontWeight: FontWeight.w800,
                                             color: primaryTextColor,
                                             letterSpacing: -0.45,
                                             height: 1.12,
+                                            shadows: const [
+                                              Shadow(
+                                                color: Colors.black26,
+                                                blurRadius: 8,
+                                                offset: Offset(0, 1),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: 5),
+                                      const SizedBox(height: 6),
                                       Container(
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 9,
-                                          vertical: 3,
+                                          vertical: 3.5,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: useDarkText ? 0.55 : 0.18,
+                                          color: Colors.black.withValues(
+                                            alpha: useDarkText ? 0.08 : 0.22,
                                           ),
                                           borderRadius:
                                               BorderRadius.circular(18),
+                                          border: Border.all(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.18,
+                                            ),
+                                            width: 0.8,
+                                          ),
                                         ),
                                         child: Text(
                                           festivalTheme.tagline,
                                           style: GoogleFonts.plusJakartaSans(
-                                            fontSize: 11,
+                                            fontSize: 10.8,
                                             fontWeight: FontWeight.w700,
                                             color: primaryTextColor,
                                           ),
@@ -196,10 +222,16 @@ class ServicesHeroHeaderWidget extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: 6),
-                                FestivalHeroArtwork(
-                                  theme: festivalTheme,
-                                  size: 84,
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  flex: 45,
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: FestivalHeroArtwork(
+                                      theme: festivalTheme,
+                                      size: 118,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),

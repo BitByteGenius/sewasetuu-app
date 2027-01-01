@@ -51,7 +51,17 @@ void main() {
     expect(HomeController.resolveDefaultService(), HomeService.instantServices);
   });
 
-  test('SeasonalThemeProvider resolves all preset festival themes dynamically', () {
+  test('SeasonalThemeProvider exposes all 18 Pan-India presets with crisp white-text contrast', () {
+    final themes = SeasonalThemeProvider.parseThemes();
+    expect(themes.length, 18);
+    for (final theme in themes) {
+      expect(
+        theme.usesDarkTextOnLight,
+        isFalse,
+        reason: 'Theme "${theme.id}" should keep crisp white text contrast.',
+      );
+    }
+
     expect(
       SeasonalThemeProvider.resolve(now: DateTime(2027, 1, 1)).id,
       FestivalThemeIds.newYear,
@@ -61,19 +71,67 @@ void main() {
       FestivalThemeIds.makarSankranti,
     );
     expect(
-      SeasonalThemeProvider.resolve(now: DateTime(2027, 3, 20)).id,
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 1, 26)).id,
+      FestivalThemeIds.republicDay,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 2, 11)).id,
+      FestivalThemeIds.saraswatiPuja,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 3, 10)).id,
+      FestivalThemeIds.eid,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 3, 22)).id,
       FestivalThemeIds.holi,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 4, 14)).id,
+      FestivalThemeIds.bihu,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 7, 25)).id,
+      FestivalThemeIds.sawan,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 8, 15)).id,
+      FestivalThemeIds.independenceDay,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 8, 18)).id,
+      FestivalThemeIds.rakshaBandhan,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 8, 25)).id,
+      FestivalThemeIds.janmashtami,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 9, 6)).id,
+      FestivalThemeIds.ganeshChaturthi,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 10, 8)).id,
+      FestivalThemeIds.durgaPuja,
+    );
+    expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 10, 14)).id,
+      FestivalThemeIds.dussehra,
     );
     expect(
       SeasonalThemeProvider.resolve(now: DateTime(2027, 10, 28)).id,
       FestivalThemeIds.diwali,
     );
     expect(
+      SeasonalThemeProvider.resolve(now: DateTime(2027, 11, 8)).id,
+      FestivalThemeIds.chhathPuja,
+    );
+    expect(
       SeasonalThemeProvider.resolve(now: DateTime(2027, 12, 24)).id,
       FestivalThemeIds.christmas,
     );
     expect(
-      SeasonalThemeProvider.resolve(now: DateTime(2028, 8, 15)).id,
+      SeasonalThemeProvider.resolve(now: DateTime(2028, 6, 15)).id,
       FestivalThemeIds.defaultTheme,
     );
   });
@@ -167,36 +225,34 @@ void main() {
       expect(find.descendant(of: gridFinder, matching: find.text('Plumbing')), findsOneWidget);
       expect(find.descendant(of: gridFinder, matching: find.text('Car\nWash')), findsOneWidget);
 
-      // Switch to Account tab (slot 4) and switch Festival Theme live
+      // Switch to Account tab (slot 4) and verify 18-theme picker
       final navCtrl = Get.find<InstantServicesNavigationController>();
       navCtrl.toAccount();
       await tester.pump();
       expect(navCtrl.selectedIndex.value, 3);
       expect(find.byType(FestivalThemeSwitcherCard), findsOneWidget);
+      expect(find.text('All (18)'), findsOneWidget);
 
       final themeCtrl = FestivalThemeController.instance;
-      themeCtrl.selectThemeById(FestivalThemeIds.makarSankranti);
+      themeCtrl.selectThemeById(FestivalThemeIds.ganeshChaturthi);
       await tester.pump();
-      expect(themeCtrl.activeTheme.value.id, FestivalThemeIds.makarSankranti);
-      expect(themeCtrl.activeTheme.value.festivalTitle, 'Makar Sankranti');
+      expect(themeCtrl.activeTheme.value.id, FestivalThemeIds.ganeshChaturthi);
 
-      // Switch back to Home and confirm instant live festival theme update
+      // Switch back to Home and confirm instant live update
       navCtrl.toHome();
       await tester.pump();
-      expect(find.text('Makar Sankranti'), findsOneWidget);
+      expect(find.text('Ganesh Chaturthi'), findsOneWidget);
 
-      // Cycle remaining themes + custom Default editor
-      for (final id in [
-        FestivalThemeIds.holi,
-        FestivalThemeIds.diwali,
-        FestivalThemeIds.christmas,
-        FestivalThemeIds.defaultTheme,
-      ]) {
-        themeCtrl.selectThemeById(id);
+      // Cycle EVERY SINGLE one of the 18 themes to verify zero exceptions/overflows
+      for (final theme in SeasonalThemeProvider.parseThemes()) {
+        themeCtrl.selectThemeById(theme.id);
         await tester.pump();
-        expect(themeCtrl.activeTheme.value.id, id);
+        expect(themeCtrl.activeTheme.value.id, theme.id);
       }
 
+      // Verify live custom Default theme editing
+      themeCtrl.selectThemeById(FestivalThemeIds.defaultTheme);
+      await tester.pump();
       themeCtrl.updateCustomDefaultTheme(
         title: 'My Custom Brand',
         tagline: 'Fresh services every day',
