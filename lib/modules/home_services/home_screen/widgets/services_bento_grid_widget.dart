@@ -98,7 +98,7 @@ class ServicesBentoGridWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final data = items != null && items!.length >= 5 ? items! : defaultItems;
-    const double gridHeight = 180;
+    const double gridHeight = 188;
     const double gap = 10;
 
     return Padding(
@@ -233,14 +233,19 @@ class ServicesBentoGridWidget extends StatelessWidget {
                 ),
               ),
 
-              const Spacer(),
+              const SizedBox(height: 4),
 
-              // Crisp illustrated cleaning visual cleanly anchored bottom-right
-              Align(
-                alignment: Alignment.bottomRight,
-                child: ServiceIllustration(
-                  type: item.illustration,
-                  size: 62,
+              // Crisp illustrated cleaning visual anchored bottom-right (overflow-safe)
+              Expanded(
+                child: Align(
+                  alignment: Alignment.bottomRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ServiceIllustration(
+                      type: item.illustration,
+                      size: 62,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -262,7 +267,7 @@ class ServicesBentoGridWidget extends StatelessWidget {
         onTap: () => onItemTap(item),
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 9, 8, 6),
+          padding: const EdgeInsets.fromLTRB(9, 7, 7, 5),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: border, width: 0.8),
@@ -287,7 +292,7 @@ class ServicesBentoGridWidget extends StatelessWidget {
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    height: 1.12,
+                    height: 1.1,
                     letterSpacing: -0.25,
                     color: isDark
                         ? AppColors.textPrimaryDark
@@ -295,7 +300,7 @@ class ServicesBentoGridWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 1.5),
+              const SizedBox(height: 1),
 
               // Zero-truncation subtitle
               FittedBox(
@@ -314,14 +319,19 @@ class ServicesBentoGridWidget extends StatelessWidget {
                 ),
               ),
 
-              const Spacer(),
+              const SizedBox(height: 2),
 
-              // Crisp illustrated visual bottom-right (no text collision)
-              Align(
-                alignment: Alignment.bottomRight,
-                child: ServiceIllustration(
-                  type: item.illustration,
-                  size: 36,
+              // Flexible bottom-right illustration (eliminates 0.1px overflow on all font scales)
+              Expanded(
+                child: Align(
+                  alignment: Alignment.bottomRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ServiceIllustration(
+                      type: item.illustration,
+                      size: 34,
+                    ),
+                  ),
                 ),
               ),
             ],

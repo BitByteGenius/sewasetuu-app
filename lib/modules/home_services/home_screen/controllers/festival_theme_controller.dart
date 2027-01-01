@@ -52,6 +52,52 @@ class FestivalThemeController extends GetxController {
     }
     activeTheme.value = SeasonalThemeProvider.resolve(overrideThemeId: themeId);
   }
+
+  /// Updates the custom Default theme's title and tagline live so it can be
+  /// previewed end-to-end before connecting a REST API or Remote Config.
+  void updateCustomDefaultTheme({
+    String? title,
+    String? tagline,
+  }) {
+    final idx = allThemes.indexWhere(
+      (theme) => theme.id == FestivalThemeIds.defaultTheme,
+    );
+    final base = idx >= 0
+        ? allThemes[idx]
+        : SeasonalThemeProvider.resolve(
+            overrideThemeId: FestivalThemeIds.defaultTheme,
+          );
+
+    final updated = FestivalThemeConfig(
+      id: base.id,
+      greetingPrefix: base.greetingPrefix,
+      festivalTitle: (title != null && title.trim().isNotEmpty)
+          ? title.trim()
+          : base.festivalTitle,
+      tagline: (tagline != null && tagline.trim().isNotEmpty)
+          ? tagline.trim()
+          : base.tagline,
+      heroArtworkAsset: base.heroArtworkAsset,
+      artworkUrl: base.artworkUrl,
+      artworkType: base.artworkType,
+      gradientHexColors: base.gradientHexColors,
+      accentHex: base.accentHex,
+      startDate: base.startDate,
+      endDate: base.endDate,
+      isActive: base.isActive,
+      deepLinkRoute: base.deepLinkRoute,
+    );
+
+    if (idx >= 0) {
+      allThemes[idx] = updated;
+    } else {
+      allThemes.add(updated);
+    }
+
+    if (activeTheme.value.id == FestivalThemeIds.defaultTheme) {
+      activeTheme.value = updated;
+    }
+  }
 }
 
 /// Alias matching alternate naming conventions.

@@ -18,6 +18,7 @@ export 'home_screen/bindings/services_binding.dart';
 export 'home_screen/widgets/instant_services_navigation_bar.dart';
 export 'home_screen/widgets/home_repair_bottom_sheet.dart';
 export 'home_screen/widgets/instant_services_bottom_sheet.dart';
+export 'home_screen/widgets/festival_hero_animation_layer.dart';
 export 'home_screen/widgets/festival_hero_artwork.dart';
 export 'home_screen/widgets/festival_theme_switcher_card.dart';
 export 'home_screen/widgets/services_bento_grid_widget.dart';

@@ -15,6 +15,7 @@ import 'package:sewasetu/modules/home/widgets/service_tab.dart';
 import 'package:sewasetu/modules/home_services/home_screen/controllers/festival_theme_controller.dart';
 import 'package:sewasetu/modules/home_services/home_screen/controllers/instant_services_navigation_controller.dart';
 import 'package:sewasetu/modules/home_services/home_screen/models/festival_theme_config.dart';
+import 'package:sewasetu/modules/home_services/home_screen/widgets/festival_hero_animation_layer.dart';
 import 'package:sewasetu/modules/home_services/home_screen/widgets/festival_theme_switcher_card.dart';
 import 'package:sewasetu/modules/home_services/home_screen/widgets/services_bento_grid_widget.dart';
 import 'package:sewasetu/modules/home_services/home_screen/widgets/services_header_categories_widget.dart';
@@ -82,8 +83,10 @@ void main() {
     (tester) async {
       tester.view.physicalSize = const Size(360 * 3, 800 * 3);
       tester.view.devicePixelRatio = 3.0;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.2;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
       HomeBinding().dependencies();
 
@@ -131,6 +134,20 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(
+        find.descendant(
+          of: heroFinder,
+          matching: find.byIcon(Icons.shopping_cart_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: heroFinder,
+          matching: find.byType(FestivalHeroAnimationLayer),
+        ),
+        findsOneWidget,
+      );
 
       // Our Services 4x2 Grid visible above floating bottom nav bar
       final gridFinder = find.byType(ServicesHeaderCategoriesWidget);
@@ -168,18 +185,29 @@ void main() {
       await tester.pump();
       expect(find.text('Makar Sankranti'), findsOneWidget);
 
-      // Cycle remaining themes
+      // Cycle remaining themes + custom Default editor
       for (final id in [
         FestivalThemeIds.holi,
         FestivalThemeIds.diwali,
         FestivalThemeIds.christmas,
         FestivalThemeIds.defaultTheme,
-        FestivalThemeIds.newYear,
       ]) {
         themeCtrl.selectThemeById(id);
         await tester.pump();
         expect(themeCtrl.activeTheme.value.id, id);
       }
+
+      themeCtrl.updateCustomDefaultTheme(
+        title: 'My Custom Brand',
+        tagline: 'Fresh services every day',
+      );
+      await tester.pump();
+      expect(find.text('My Custom Brand'), findsOneWidget);
+      expect(find.text('Fresh services every day'), findsOneWidget);
+
+      themeCtrl.selectThemeById(FestivalThemeIds.newYear);
+      await tester.pump();
+      expect(themeCtrl.activeTheme.value.id, FestivalThemeIds.newYear);
 
       // Back button safety check from non-Home tab
       navCtrl.toAccount();

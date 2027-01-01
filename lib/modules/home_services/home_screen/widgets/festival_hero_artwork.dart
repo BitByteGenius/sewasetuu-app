@@ -53,10 +53,13 @@ class FestivalHeroArtwork extends StatelessWidget {
   }
 
   Widget _buildVectorArtwork() {
+    if (theme.artworkType.toLowerCase() == 'diya') {
+      return _AnimatedDiyaArtwork(size: size);
+    }
+
     final CustomPainter painter = switch (theme.artworkType.toLowerCase()) {
       'kite' => const _MakarSankrantiPainter(),
       'tree' => const _ChristmasTreePainter(),
-      'diya' => const _DiwaliDiyaPainter(),
       'holi' => const _HoliSplashPainter(),
       'sparkles' => const _NewYearBurstPainter(),
       _ => const _DefaultHomeEmblemPainter(),
@@ -66,6 +69,46 @@ class FestivalHeroArtwork extends StatelessWidget {
       child: CustomPaint(
         size: Size(size, size),
         painter: painter,
+      ),
+    );
+  }
+}
+
+/// Flickering Diwali diya with gentle pulsing warm flame glow (60fps GPU repaint).
+class _AnimatedDiyaArtwork extends StatefulWidget {
+  final double size;
+
+  const _AnimatedDiyaArtwork({required this.size});
+
+  @override
+  State<_AnimatedDiyaArtwork> createState() => _AnimatedDiyaArtworkState();
+}
+
+class _AnimatedDiyaArtworkState extends State<_AnimatedDiyaArtwork>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _flicker;
+
+  @override
+  void initState() {
+    super.initState();
+    _flicker = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _flicker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: Size(widget.size, widget.size),
+        painter: _DiwaliDiyaPainter(flicker: _flicker),
       ),
     );
   }
@@ -353,51 +396,57 @@ class _ChristmasTreePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Glowing terracotta diya lamp with warm amber/gold flame & sparkle halo.
+/// Glowing terracotta diya lamp with animated flickering flame & sparkle halo.
 class _DiwaliDiyaPainter extends CustomPainter {
-  const _DiwaliDiyaPainter();
+  final Animation<double> flicker;
+
+  _DiwaliDiyaPainter({required this.flicker}) : super(repaint: flicker);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final flameCenter = Offset(w * 0.50, h * 0.38);
+    final pulse = 0.88 + (flicker.value * 0.24);
+    final sway = (flicker.value - 0.5) * 3.0;
+    final flameCenter = Offset(w * 0.50 + sway * 0.4, h * 0.38);
 
-    // Radiant halo around flame
+    // Radiant pulsing halo around flame
     canvas.drawCircle(
       flameCenter,
-      w * 0.36,
+      w * 0.38 * pulse,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            const Color(0xFFFDE047).withValues(alpha: 0.52),
-            const Color(0xFFF59E0B).withValues(alpha: 0.12),
+            const Color(0xFFFDE047).withValues(alpha: 0.58 * pulse.clamp(0.7, 1.0)),
+            const Color(0xFFF59E0B).withValues(alpha: 0.16),
             const Color(0xFFF59E0B).withValues(alpha: 0.0),
           ],
-        ).createShader(Rect.fromCircle(center: flameCenter, radius: w * 0.36)),
+        ).createShader(
+          Rect.fromCircle(center: flameCenter, radius: w * 0.38 * pulse),
+        ),
     );
 
-    // Outer orange flame
+    // Outer orange flickering flame
     canvas.drawPath(
       Path()
-        ..moveTo(w * 0.50, h * 0.16)
+        ..moveTo(w * 0.50 + sway, h * (0.16 - (flicker.value * 0.03)))
         ..quadraticBezierTo(w * 0.68, h * 0.40, w * 0.50, h * 0.56)
-        ..quadraticBezierTo(w * 0.32, h * 0.40, w * 0.50, h * 0.16)
+        ..quadraticBezierTo(w * 0.32, h * 0.40, w * 0.50 + sway, h * (0.16 - (flicker.value * 0.03)))
         ..close(),
       Paint()
         ..shader = const LinearGradient(
           colors: [Color(0xFFFDE047), Color(0xFFF97316)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-        ).createShader(Rect.fromLTWH(w * 0.32, h * 0.16, w * 0.36, h * 0.40)),
+        ).createShader(Rect.fromLTWH(w * 0.32, h * 0.14, w * 0.36, h * 0.42)),
     );
 
     // Inner bright flame core
     canvas.drawPath(
       Path()
-        ..moveTo(w * 0.50, h * 0.30)
+        ..moveTo(w * 0.50 + sway * 0.5, h * 0.30)
         ..quadraticBezierTo(w * 0.58, h * 0.44, w * 0.50, h * 0.53)
-        ..quadraticBezierTo(w * 0.42, h * 0.44, w * 0.50, h * 0.30)
+        ..quadraticBezierTo(w * 0.42, h * 0.44, w * 0.50 + sway * 0.5, h * 0.30)
         ..close(),
       Paint()..color = const Color(0xFFFFFBEB),
     );
@@ -423,12 +472,12 @@ class _DiwaliDiyaPainter extends CustomPainter {
       Rect.fromCenter(center: Offset(w * 0.50, h * 0.57), width: w * 0.70, height: h * 0.10),
       Paint()..color = const Color(0xFFFDE68A),
     );
-    _drawFourPointStar(canvas, Offset(w * 0.20, h * 0.28), w * 0.08, const Color(0xFFFDE047));
-    _drawFourPointStar(canvas, Offset(w * 0.82, h * 0.24), w * 0.09, const Color(0xFFFFFBEB));
+    _drawFourPointStar(canvas, Offset(w * 0.20, h * 0.28), w * 0.08 * pulse, const Color(0xFFFDE047));
+    _drawFourPointStar(canvas, Offset(w * 0.82, h * 0.24), w * 0.09 * pulse, const Color(0xFFFFFBEB));
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DiwaliDiyaPainter oldDelegate) => false;
 }
 
 /// Vibrant gulal color clouds & floating festive splashes for Holi.
