@@ -43,6 +43,7 @@ abstract class AppRoutes {
   static const String wallet = '/wallet';
   static const String walletHistory = '/wallet/history';
   static const String refer = '/refer';
+  static const String addAddress = '/address/add';
   static const String notifications = '/notifications';
   static const String payment = '/payment';
   static const String noInternet = '/no-internet';

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/theme/app_colors.dart';
+import 'package:sewasetu/features/location_slot/location_slot.dart';
 import 'package:sewasetu/features/wallet/controllers/wallet_controller.dart';
 import 'package:sewasetu/features/wallet/widgets/checkout_wallet_strip.dart';
 import 'package:sewasetu/shared/widgets/app_bar/sewa_app_bar.dart';
@@ -41,6 +42,13 @@ class MyCartWidgets extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // 0. Smart Service Address & Date/Time Slot Cards
+                    CheckoutLocationSlotCards(
+                      estimatedDurationMins: controller.estimatedDurationMins,
+                    ),
+
+                    const SizedBox(height: 16),
+
                     // 1. Cart Items List
                     ListView.separated(
                       shrinkWrap: true,
@@ -525,93 +533,142 @@ class MyCartWidgets extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Dynamic Net Payable Amount (updates live when wallet toggle changes)
-              Obx(() {
-                final calc = WalletController.instance
-                    .calculateCheckout(controller.totalCartPrice);
-                final hasDiscount = calc.isWalletApplied && calc.hasAnySavings;
+        child: Obx(() {
+          final locationCtrl = LocationSlotController.instance;
+          final canProceed = locationCtrl.canProceedToPay;
+          final missingReason = locationCtrl.checkoutMissingReason;
+          final calc = WalletController.instance
+              .calculateCheckout(controller.totalCartPrice);
+          final hasDiscount = calc.isWalletApplied && calc.hasAnySavings;
 
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          '₹${calc.netPayable.toStringAsFixed(0)}',
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (missingReason != null) ...[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 14,
+                        color: isDark
+                            ? const Color(0xFFFCD34D)
+                            : const Color(0xFFB45309),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          missingReason,
                           style: GoogleFonts.plusJakartaSans(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 11.2,
+                            fontWeight: FontWeight.w700,
                             color: isDark
-                                ? AppColors.textPrimaryDark
-                                : const Color(0xFF0F172A),
+                                ? const Color(0xFFFCD34D)
+                                : const Color(0xFFB45309),
                           ),
-                        ),
-                        if (hasDiscount) ...[
-                          const SizedBox(width: 6),
-                          Text(
-                            '₹${calc.orderSubtotal.toStringAsFixed(0)}',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? AppColors.textMutedDark
-                                  : const Color(0xFF94A3B8),
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (hasDiscount)
-                      Text(
-                        'Saved ₹${calc.totalSavings.toStringAsFixed(0)} with Wallet',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? const Color(0xFF4ADE80)
-                              : const Color(0xFF15803D),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                  ],
-                );
-              }),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Dynamic Net Payable Amount (updates live when wallet toggle changes)
+                    Flexible(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                '₹${calc.netPayable.toStringAsFixed(0)}',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w900,
+                                  color: isDark
+                                      ? AppColors.textPrimaryDark
+                                      : const Color(0xFF0F172A),
+                                ),
+                              ),
+                              if (hasDiscount) ...[
+                                const SizedBox(width: 6),
+                                Text(
+                                  '₹${calc.orderSubtotal.toStringAsFixed(0)}',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? AppColors.textMutedDark
+                                        : const Color(0xFF94A3B8),
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          if (hasDiscount)
+                            Text(
+                              'Saved ₹${calc.totalSavings.toStringAsFixed(0)} with Wallet',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? const Color(0xFF4ADE80)
+                                    : const Color(0xFF15803D),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
 
-              // Select Address CTA Button
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F766E), // Emerald Teal CTA
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 24, vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                    // Proceed to Pay CTA Button (gated on serviceable address + valid slot)
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0F766E),
+                        disabledBackgroundColor: isDark
+                            ? const Color(0xFF334155)
+                            : const Color(0xFFCBD5E1),
+                        foregroundColor: Colors.white,
+                        disabledForegroundColor: isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF64748B),
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: canProceed ? controller.proceedToPay : null,
+                      child: Text(
+                        'Proceed to Pay',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                onPressed: () {
-                  controller.proceedToAddressSelection();
-                },
-                child: Text(
-                  'Select Address',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+          );
+        }),
       ),
     );
   }

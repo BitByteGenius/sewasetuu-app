@@ -6,9 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sewasetu/app/routes/app_routes.dart';
+import 'package:sewasetu/features/location_slot/location_slot.dart';
 import 'package:sewasetu/features/wallet/controllers/wallet_controller.dart';
 import 'package:sewasetu/modules/home/controllers/home_controller.dart';
-import 'package:sewasetu/modules/home/widgets/location_selector_modal.dart';
 import 'package:sewasetu/modules/home_services/controller/home_services_cart_controller.dart';
 import 'package:sewasetu/modules/home_services/services_routes/service_page_routes.dart';
 import '../models/festival_theme_config.dart';
@@ -32,6 +32,7 @@ class ServicesHeroLocationBar extends StatelessWidget {
     final homeController = Get.isRegistered<HomeController>()
         ? Get.find<HomeController>()
         : null;
+    final locationSlotController = LocationSlotController.instance;
     final walletController = WalletController.instance;
     final gradientColors = festivalTheme.resolvedGradient(isDark: isDark);
     final useDarkText = !isDark && festivalTheme.usesDarkTextOnLight;
@@ -83,10 +84,10 @@ class ServicesHeroLocationBar extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Left: Expanded Location Block (short label + 6dp green live dot + 1-line address)
+                  // Left: Expanded Location Block (short label + 6dp live status dot + 1-line address)
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => LocationSelectorModal.show(context),
+                      onTap: () => SavedAddressesSheet.show(context),
                       behavior: HitTestBehavior.opaque,
                       child: Row(
                         children: [
@@ -97,30 +98,57 @@ class ServicesHeroLocationBar extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: homeController != null
-                                ? Obx(() {
-                                    final rawTitle =
-                                        homeController.locationTitle.trim();
-                                    final title = _resolveShortLocationLabel(
-                                      rawTitle,
-                                    );
-                                    final subtitle = homeController
-                                            .locationService.isLocating.value
-                                        ? 'Detecting location...'
-                                        : homeController.locationSubtitle;
-                                    return _LocationLabel(
-                                      title: title,
-                                      subtitle: subtitle,
-                                      primaryColor: primaryTextColor,
-                                      secondaryColor: secondaryTextColor,
-                                    );
-                                  })
-                                : _LocationLabel(
-                                    title: 'Location',
-                                    subtitle: 'Tap to select address',
-                                    primaryColor: primaryTextColor,
-                                    secondaryColor: secondaryTextColor,
-                                  ),
+                            child: Obx(() {
+                              final saved =
+                                  locationSlotController.selectedAddress.value;
+                              final serviceability = locationSlotController
+                                  .activeServiceability.value;
+                              final isServiceable =
+                                  serviceability?.isServiceable ?? true;
+
+                              if (saved != null) {
+                                return _LocationLabel(
+                                  title: saved.shortHeaderTitle,
+                                  subtitle: saved.formattedSingleLine,
+                                  primaryColor: primaryTextColor,
+                                  secondaryColor: secondaryTextColor,
+                                  isServiceable: isServiceable,
+                                  onUnserviceableDotTap: !isServiceable
+                                      ? () => UnserviceableAreaSheet.show(
+                                            context,
+                                            address: saved,
+                                          )
+                                      : null,
+                                );
+                              }
+
+                              if (homeController != null) {
+                                final rawTitle =
+                                    homeController.locationTitle.trim();
+                                final title = _resolveShortLocationLabel(
+                                  rawTitle,
+                                );
+                                final subtitle = homeController
+                                        .locationService.isLocating.value
+                                    ? 'Detecting location...'
+                                    : homeController.locationSubtitle;
+                                return _LocationLabel(
+                                  title: title,
+                                  subtitle: subtitle,
+                                  primaryColor: primaryTextColor,
+                                  secondaryColor: secondaryTextColor,
+                                  isServiceable: isServiceable,
+                                );
+                              }
+
+                              return _LocationLabel(
+                                title: 'Location',
+                                subtitle: 'Tap to select address',
+                                primaryColor: primaryTextColor,
+                                secondaryColor: secondaryTextColor,
+                                isServiceable: isServiceable,
+                              );
+                            }),
                           ),
                         ],
                       ),
@@ -869,16 +897,40 @@ class _LocationLabel extends StatelessWidget {
   final String subtitle;
   final Color primaryColor;
   final Color secondaryColor;
+  final bool isServiceable;
+  final VoidCallback? onUnserviceableDotTap;
 
   const _LocationLabel({
     required this.title,
     required this.subtitle,
     required this.primaryColor,
     required this.secondaryColor,
+    this.isServiceable = true,
+    this.onUnserviceableDotTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final dotColor =
+        isServiceable ? const Color(0xFF22C55E) : const Color(0xFFF59E0B);
+
+    final statusDot = Container(
+      width: 6,
+      height: 6,
+      margin: const EdgeInsets.only(right: 5),
+      decoration: BoxDecoration(
+        color: dotColor,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: dotColor.withValues(alpha: 0.65),
+            blurRadius: 5,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -886,23 +938,18 @@ class _LocationLabel extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Subtle 6dp glowing green live-serviceable indicator dot
-            Container(
-              width: 6,
-              height: 6,
-              margin: const EdgeInsets.only(right: 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFF22C55E),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF22C55E).withValues(alpha: 0.65),
-                    blurRadius: 5,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-            ),
+            // Subtle 6dp glowing status dot (green = serviceable, amber = coming soon)
+            if (onUnserviceableDotTap != null)
+              GestureDetector(
+                onTap: onUnserviceableDotTap,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: statusDot,
+                ),
+              )
+            else
+              statusDot,
             Flexible(
               child: Text(
                 title,

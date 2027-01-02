@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sewasetu/app/routes/app_routes.dart';
+import 'package:sewasetu/features/location_slot/location_slot.dart';
 import 'package:sewasetu/features/wallet/wallet.dart';
 import 'package:sewasetu/modules/auth/auth.dart';
 import 'package:sewasetu/modules/home/home.dart';
@@ -199,6 +200,11 @@ abstract class AppPages {
     GetPage(
       name: AppRoutes.refer,
       page: () => const ReferEarnScreen(),
+      transition: Transition.rightToLeftWithFade,
+    ),
+    GetPage(
+      name: AppRoutes.addAddress,
+      page: () => const AddEditAddressScreen(),
       transition: Transition.rightToLeftWithFade,
     ),
     GetPage(
